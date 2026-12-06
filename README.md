@@ -1,0 +1,70 @@
+# geography-year-one-first-semester
+
+A study site for UNILAG Geography, 100 level, first semester. It covers 9 courses and 83 topics. Each topic has notes, a quiz that explains every answer, and theory questions with model answers. The site also includes every past paper found in the NAGS drive.
+
+| Course | Topics |
+|---|---|
+| GRY 111 Introduction to Physical Geography | 12 |
+| GRY 114 Introductory Mathematics for Geographers | 10 |
+| GRY 116 Introduction to Human Geography | 12 |
+| GRY 139 Geography of Lagos State | 8 |
+| Maps, Graphs & Map Interpretation | 5 |
+| GST Use of English | 10 |
+| GST Philosophy & Logic | 9 |
+| SOC 112 Introduction to Anthropology (elective) | 9 |
+| MAS 111 Introduction to Mass Communication (elective) | 8 |
+
+## How it is built
+
+It is a static site with no framework and no runtime dependencies.
+
+- `content/<course>/*.md` holds the notes and quizzes, in the format described below.
+- `src/` holds the page shell (`page.html`) and the app scripts.
+- `./build.sh` compiles `content/` into `data/<course>.js` and assembles `index.html`.
+
+```sh
+./build.sh                      # needs python3
+python3 -m http.server 8765     # then open http://localhost:8765
+```
+
+## Content format
+
+````
+intro: one paragraph shown on the course page (first file only)
+
+# 3. Topic title
+brief: one-sentence summary
+source: where the notes come from
+outcomes:
+- one learning outcome per line
+
+## Section title
+Paragraphs, **bold**, *italic*, $inline TeX$ and [links](#/s/GRY111/2).
+- bullet lists and 1. numbered lists (flat only; no indented sub-items)
+def: Term :: definition
+key: / note[Label]: / warn[Label]: callouts
+table: Caption, then | pipe | rows |
+eg: Worked example title / q: … / a: … / end
+steps: followed by a list
+
+## @quiz
+Q: question text
+- wrong option
++ right option (exactly one)
+why: explanation (required)
+src: Past exam · COURSE, 2016/17, Q2   (a "Past exam" source marks it as a past question)
+flag: note about an error in the source (optional)
+
+T: theory question
+marks: 10
+src: where it comes from
+A: model answer (paragraphs and lists)
+````
+
+Check for indented list lines before building: `grep -n "^  \+[-0-9]" content/*/*.md` should print nothing.
+
+## Deploying
+
+The repo root is the site: `index.html` plus `data/`. On Vercel, use the "Other" framework preset with no build command and the root as the output directory. The committed `index.html` and `data/` are already built.
+
+Progress is stored in each visitor's browser (`localStorage`); there is no backend.
