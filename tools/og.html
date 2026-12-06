@@ -1,0 +1,80 @@
+<!doctype html>
+<!-- The link-preview card (og.png, 1200×630). Rendered by tools/make_images.sh;
+     course list and counts come from the site's own data so it stays current. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Newsreader:opsz,wght@6..72,400&family=IBM+Plex+Mono:wght@500;600&display=block">
+<script src="../src/subjects.js"></script>
+<script src="../data/stats.js"></script>
+<style>
+html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#12110F;}
+.card{position:relative;width:1200px;height:630px;box-sizing:border-box;color:#EDEAE3;
+  font-family:Archivo,sans-serif;-webkit-font-smoothing:antialiased;}
+.grid{position:absolute;left:-150px;bottom:-310px;width:760px;height:760px;opacity:.55;}
+.left{position:absolute;left:64px;top:56px;bottom:56px;width:610px;}
+.brand{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:700;letter-spacing:-.01em;}
+.brand svg{width:34px;height:34px;}
+.brand b{color:#7CC78A;}
+.brand span{color:#847E73;font-weight:500;}
+.kick{font-family:"IBM Plex Mono",monospace;font-size:14px;font-weight:500;letter-spacing:.16em;
+  text-transform:uppercase;color:#847E73;margin-top:66px;}
+h1{font-size:80px;line-height:.97;letter-spacing:-.04em;margin:16px 0 0;font-weight:700;}
+.sub{font-family:Newsreader,serif;font-size:26px;line-height:1.36;color:#ADA79B;margin:22px 0 0;width:560px;}
+.stats{position:absolute;left:0;bottom:0;display:flex;gap:32px;padding-top:20px;
+  border-top:1px solid #302E2A;width:610px;}
+.stats div b{display:block;font-size:34px;font-weight:600;letter-spacing:-.02em;line-height:1;}
+.stats div i{display:block;margin-top:9px;font-style:normal;font-family:"IBM Plex Mono",monospace;
+  font-size:11.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:#847E73;}
+.toc{position:absolute;right:64px;top:56px;bottom:56px;width:404px;box-sizing:border-box;
+  border:1px solid #302E2A;background:#1A1917;display:flex;flex-direction:column;}
+.toc .hd{display:flex;justify-content:space-between;padding:15px 20px 13px;border-bottom:1px solid #302E2A;
+  font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:500;letter-spacing:.14em;
+  text-transform:uppercase;color:#847E73;}
+.row{flex:1;display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:1px solid #242220;}
+.row:last-child{border-bottom:none;}
+.row .c{width:78px;flex:none;font-family:"IBM Plex Mono",monospace;font-size:12.5px;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;}
+.row .n{flex:1;font-size:18.5px;font-weight:500;letter-spacing:-.01em;white-space:nowrap;}
+.row .k{font-family:"IBM Plex Mono",monospace;font-size:12px;color:#5F5A51;}
+</style>
+</head>
+<body>
+<div class="card">
+  <svg class="grid" viewBox="-100 -100 200 200" fill="none" stroke="#2A2824" stroke-width=".45">
+    <circle r="96"/>
+    <ellipse rx="96" ry="30"/><ellipse rx="96" ry="62"/>
+    <ellipse rx="30" ry="96"/><ellipse rx="62" ry="96"/>
+    <path d="M-96 0H96M0-96V96"/>
+  </svg>
+  <div class="left">
+    <div class="brand">
+      <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="4" fill="#7CC78A"/><circle cx="16" cy="16" r="9" fill="none" stroke="#12110F" stroke-width="2.4"/><path d="M7 16h18M16 7c-4 5-4 13 0 18M16 7c4 5 4 13 0 18" fill="none" stroke="#12110F" stroke-width="1.6"/></svg>
+      <b>GRY 100L</b><span>First semester</span>
+    </div>
+    <div class="kick">UNILAG · Geography · 100 Level</div>
+    <h1>Every course,<br>topic by topic.</h1>
+    <p class="sub">Notes for every first-semester course, a quiz after each topic that explains every answer, and the real past questions.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="toc"><div class="hd"><span>Contents</span><span>Topics</span></div><div id="rows" style="display:contents"></div></div>
+</div>
+<script>
+var COLOR = { GRY111:'#7CC78A', GRY114:'#9AA8F0', GRY116:'#E59A6C', GRY139:'#62C3CB', MAPS:'#D8B45A',
+              ENG:'#82B3E6', PHL:'#C49BD6', SOC112:'#E58C9C', MAS111:'#B4C76A' };
+var SHORT = { GRY111:'Physical Geography', GRY114:'Maths for Geographers', GRY116:'Human Geography',
+              GRY139:'Geography of Lagos', MAPS:'Maps & Map Reading', ENG:'Use of English',
+              PHL:'Philosophy & Logic', SOC112:'Anthropology', MAS111:'Mass Communication' };
+document.getElementById('rows').innerHTML = COURSES.map(function (s) {
+  return '<div class="row"><span class="c" style="color:' + (COLOR[s.code] || '#EDEAE3') + '">' +
+    s.label.split(' · ')[0] + '</span><span class="n">' + (SHORT[s.code] || s.name) + '</span>' +
+    '<span class="k">' + s.n + '</span></div>';
+}).join('');
+var st = [[COURSES.length, 'Courses'], [STATS.topics, 'Topics'], [STATS.mcq, 'Quiz questions'],
+          [STATS.past, 'From past exams']];
+document.getElementById('stats').innerHTML = st.map(function (x) {
+  return '<div><b>' + x[0] + '</b><i>' + x[1] + '</i></div>';
+}).join('');
+</script>
+</body>
+</html>
