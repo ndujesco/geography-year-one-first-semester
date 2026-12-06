@@ -144,8 +144,9 @@ header.top{border-bottom:1px solid var(--rule);background:var(--paper);
 .mark{display:flex;align-items:center;gap:10px;font-family:var(--sans);
   font-weight:700;font-size:16px;letter-spacing:-.02em;padding:0;flex:none;}
 .mark .sig{width:22px;height:22px;flex:none;}
-.mark .sig i{display:block;width:100%;height:100%;background:var(--ink);
-  clip-path:polygon(0 0,100% 0,100% 34%,34% 34%,34% 62%,86% 62%,86% 92%,0 92%);}
+.mark .sig svg{display:block;width:100%;height:100%;}
+.mark .sig rect{fill:var(--brand);}
+.mark .sig circle,.mark .sig path{fill:none;stroke:var(--on-accent);}
 .mark b{font-weight:700;}
 .mark span{color:var(--ink3);font-weight:500;}
 nav.tabs{display:flex;gap:2px;margin-left:14px;overflow-x:auto;
@@ -767,7 +768,7 @@ footer a{color:var(--accent);border-bottom:1px solid var(--accent-edge);}
 <div class="body-flex">
 <header class="top"><div class="wrap">
   <div class="top-in">
-  <a class="mark" href="#/"><span class="sig"><i></i></span><b>GRY 100L</b><span>First&nbsp;semester</span></a>
+  <a class="mark" href="#/"><span class="sig"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="4"/><circle cx="16" cy="16" r="9" stroke-width="2.4"/><path d="M7 16h18M16 7c-4 5-4 13 0 18M16 7c4 5 4 13 0 18" stroke-width="1.6"/></svg></span><b>GRY 100L</b><span>First&nbsp;semester</span></a>
   <nav class="tabs" id="tabs"></nav>
   <div class="top-act">
     <button class="icob" id="btn-search" title="Search (/)" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
@@ -1687,10 +1688,30 @@ var APP = (function () {
 
   var VIEWS = {};
 
+  /* Browser-tab title per route. Link previews and crawlers only ever read
+     the static <title> in index.html; this keeps tabs and history readable. */
+  var HOME_TITLE = document.title;
+  var PAGE_TITLES = { past: 'Past questions', formulas: 'Formulas', progress: 'Progress', about: 'About' };
+  function setTitle(p) {
+    var s = p[0] === 's' ? subOf(p[1]) : null;
+    if (s && p[2]) {
+      var n = +p[2], quiz = p[3] === 'quiz';
+      document.title = s.label + ' · ' + (quiz ? 'Quiz ' : 'Topic ') + n + ' · GRY 100L';
+      need(s.code, s.file, function (d) {
+        if (!d || route.parts !== p) return;
+        for (var i = 0; i < d.chapters.length; i++)
+          if (d.chapters[i].n === n)
+            document.title = (quiz ? 'Quiz: ' : '') + d.chapters[i].t + ' · ' + s.label;
+      });
+    } else if (s) document.title = s.name + ' · GRY 100L';
+    else document.title = PAGE_TITLES[p[0]] ? PAGE_TITLES[p[0]] + ' · GRY 100L' : HOME_TITLE;
+  }
+
   function render() {
     route = parseHash();
     var p = route.parts;
     closeSheet(); closeSearch(); closeMobileNav();
+    setTitle(p);
     document.body.removeAttribute('data-sub');
     if (!p.length) return VIEWS.home();
     if (p[0] === 's' && p[1]) {

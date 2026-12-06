@@ -103,10 +103,30 @@ var APP = (function () {
 
   var VIEWS = {};
 
+  /* Browser-tab title per route. Link previews and crawlers only ever read
+     the static <title> in index.html; this keeps tabs and history readable. */
+  var HOME_TITLE = document.title;
+  var PAGE_TITLES = { past: 'Past questions', formulas: 'Formulas', progress: 'Progress', about: 'About' };
+  function setTitle(p) {
+    var s = p[0] === 's' ? subOf(p[1]) : null;
+    if (s && p[2]) {
+      var n = +p[2], quiz = p[3] === 'quiz';
+      document.title = s.label + ' · ' + (quiz ? 'Quiz ' : 'Topic ') + n + ' · GRY 100L';
+      need(s.code, s.file, function (d) {
+        if (!d || route.parts !== p) return;
+        for (var i = 0; i < d.chapters.length; i++)
+          if (d.chapters[i].n === n)
+            document.title = (quiz ? 'Quiz: ' : '') + d.chapters[i].t + ' · ' + s.label;
+      });
+    } else if (s) document.title = s.name + ' · GRY 100L';
+    else document.title = PAGE_TITLES[p[0]] ? PAGE_TITLES[p[0]] + ' · GRY 100L' : HOME_TITLE;
+  }
+
   function render() {
     route = parseHash();
     var p = route.parts;
     closeSheet(); closeSearch(); closeMobileNav();
+    setTitle(p);
     document.body.removeAttribute('data-sub');
     if (!p.length) return VIEWS.home();
     if (p[0] === 's' && p[1]) {
