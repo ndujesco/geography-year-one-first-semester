@@ -16,7 +16,7 @@ python3 tools/build_content.py
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UNILAG 100L Geography, First Semester: Notes, Quizzes &amp; Past Questions</title>
-<meta name="description" content="UNILAG 100L Geography, first semester: notes for GRY 111, 114, 116, 139, map work, GST, SOC 112 and MAS 111, with @MCQ@ explained quiz questions and past exam questions.">
+<meta name="description" content="UNILAG 100L Geography, first semester: notes for GRY 111, 114, 116, 122, 139, map work, GST, SOC 112 and MAS 111, with @MCQ@ explained quiz questions and past exam questions.">
 <link rel="canonical" href="@URL@/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website">
@@ -24,16 +24,16 @@ python3 tools/build_content.py
 <meta property="og:locale" content="en_GB">
 <meta property="og:url" content="@URL@/">
 <meta property="og:title" content="UNILAG 100L Geography · First Semester">
-<meta property="og:description" content="@TOPICS@ topics across all 9 first-semester courses, each ending in a quiz that explains every answer, plus past exam questions with model answers. Free, and it works on your phone.">
+<meta property="og:description" content="@TOPICS@ topics across all @COURSES@ first-semester courses, each ending in a quiz that explains every answer, plus past exam questions with model answers. Free, and it works on your phone.">
 <meta property="og:image" content="@URL@/og.png">
 <meta property="og:image:secure_url" content="@URL@/og.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="GRY 100L, first semester: every course, topic by topic. 9 courses, @TOPICS@ topics, @MCQ@ quiz questions.">
+<meta property="og:image:alt" content="GRY 100L, first semester: every course, topic by topic. @COURSES@ courses, @TOPICS@ topics, @MCQ@ quiz questions.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="UNILAG 100L Geography · First Semester">
-<meta name="twitter:description" content="@TOPICS@ topics across all 9 first-semester courses, each ending in a quiz that explains every answer, plus past exam questions.">
+<meta name="twitter:description" content="@TOPICS@ topics across all @COURSES@ first-semester courses, each ending in a quiz that explains every answer, plus past exam questions.">
 <meta name="twitter:image" content="@URL@/og.png">
 <meta name="twitter:image:alt" content="GRY 100L, first semester: every course, topic by topic.">
 <meta name="color-scheme" content="light dark">
@@ -58,7 +58,8 @@ HEAD
 
 # Fill the counts and site URL into the head tags, then write robots/sitemap.
 eval "$(python3 -c 'import json,re;d=json.loads(re.search(r"\{.*\}",open("data/stats.js").read()).group());print("TOPICS=%d MCQ=%d"%(d["topics"],d["mcq"]))')"
-sed -e "s#@URL@#$SITE_URL#g" -e "s/@TOPICS@/$TOPICS/g" -e "s/@MCQ@/$MCQ/g" index.html > index.tmp && mv index.tmp index.html
+COURSES=$(grep -c "^  { code: '" src/subjects.js)
+sed -e "s#@URL@#$SITE_URL#g" -e "s/@TOPICS@/$TOPICS/g" -e "s/@MCQ@/$MCQ/g" -e "s/@COURSES@/$COURSES/g" index.html > index.tmp && mv index.tmp index.html
 printf 'User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n' "$SITE_URL" > robots.txt
 printf '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>%s/</loc><lastmod>%s</lastmod></url>\n</urlset>\n' "$SITE_URL" "$(date +%Y-%m-%d)" > sitemap.xml
 

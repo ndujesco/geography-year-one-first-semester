@@ -106,7 +106,7 @@ var APP = (function () {
   /* Browser-tab title per route. Link previews and crawlers only ever read
      the static <title> in index.html; this keeps tabs and history readable. */
   var HOME_TITLE = document.title;
-  var PAGE_TITLES = { past: 'Past questions', formulas: 'Formulas', progress: 'Progress', about: 'About' };
+  var PAGE_TITLES = { past: 'Past questions', formulas: 'Formulas', progress: 'Progress', about: 'About', upload: 'Upload materials' };
   function setTitle(p) {
     var s = p[0] === 's' ? subOf(p[1]) : null;
     if (s && p[2]) {
@@ -139,6 +139,7 @@ var APP = (function () {
     if (p[0] === 'formulas') return VIEWS.formulas();
     if (p[0] === 'progress') return VIEWS.progress();
     if (p[0] === 'about') return VIEWS.about();
+    if (p[0] === 'upload') return VIEWS.upload();
     return VIEWS.home();
   }
 
@@ -203,7 +204,10 @@ var APP = (function () {
       (S ? '<div><b>' + S.mcq + '</b>quiz questions</div>' +
            '<div><b>' + S.theory + '</b>theory questions</div>' +
            '<div><b>' + S.past + '</b>from past exams</div>' : '') +
-      '</div></section>' + groups +
+      '</div></section>' +
+      '<a class="upcta" href="#/upload"><span><b>Got new slides or notes?</b> Upload them here: ' +
+      'pptx, PDF, Word, photos, or just text and links. This semester\u2019s materials go into ' +
+      'the next update.</span><span class="btn pri sm">Upload materials</span></a>' + groups +
       '<div class="panels">' +
       '<div class="panel"><h3>Read it topic-first</h3><p>Each course opens as its list of topics, ' +
       'in the order of the course outline. Inside a topic, the sections are numbered so you can ' +

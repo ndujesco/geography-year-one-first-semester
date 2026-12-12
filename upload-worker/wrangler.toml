@@ -1,0 +1,14 @@
+# Cloudflare Worker behind the site's Upload page. Deploy from this folder:
+#   npx wrangler deploy
+# The upload code is a Worker secret, never stored in this repo:
+#   npx wrangler secret put UPLOAD_CODE
+name = "gry100-uploads"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://geography-year-one-first-semester.vercel.app,http://localhost:8765"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "gry100-uploads"

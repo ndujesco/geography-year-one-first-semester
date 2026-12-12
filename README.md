@@ -1,12 +1,13 @@
 # geography-year-one-first-semester
 
-A study site for UNILAG Geography, 100 level, first semester. It covers 9 courses and 83 topics. Each topic has notes, a quiz that explains every answer, and theory questions with model answers. The site also includes every past paper found in the NAGS drive.
+A study site for UNILAG Geography, 100 level, first semester. It covers 10 courses and 90 topics. GRY 122 is built from this semester's lecture slides. Each topic has notes, a quiz that explains every answer, and theory questions with model answers. The site also includes every past paper found in the NAGS drive.
 
 | Course | Topics |
 |---|---|
 | GRY 111 Introduction to Physical Geography | 12 |
 | GRY 114 Introductory Mathematics for Geographers | 10 |
 | GRY 116 Introduction to Human Geography | 12 |
+| GRY 122 Introduction to Environmental Science | 7 |
 | GRY 139 Geography of Lagos State | 8 |
 | Maps, Graphs & Map Interpretation | 5 |
 | GST Use of English | 10 |
@@ -68,3 +69,19 @@ Check for indented list lines before building: `grep -n "^  \+[-0-9]" content/*/
 The repo root is the site: `index.html` plus `data/`. On Vercel, use the "Other" framework preset with no build command and the root as the output directory. The committed `index.html` and `data/` are already built.
 
 Progress is stored in each visitor's browser (`localStorage`); there is no backend.
+
+## Uploads
+
+The home page links to an Upload page (`#/upload`). There, Kene and classmates send new materials: pptx, PDF, Word, photos, or pasted text and links. The page also lists everything uploaded so far.
+
+- Uploads go to a small Cloudflare Worker in `upload-worker/`. It stores them in a private R2 bucket, `gry100-uploads`; nothing is ever public.
+- Every request needs the upload code. It is a Worker secret (`UPLOAD_CODE`), and a local copy sits in `upload-worker/.upload-code`, which is gitignored.
+- The site only knows the Worker's address (`UPLOAD_API` in `src/subjects.js`). There are no keys in the site and no Vercel environment variables.
+
+```sh
+cd upload-worker
+npx wrangler r2 bucket create gry100-uploads   # once
+npx wrangler deploy
+npx wrangler secret put UPLOAD_CODE            # paste the code
+npx wrangler r2 object get gry100-uploads/<key> --remote --file <out>   # fetch a file
+```

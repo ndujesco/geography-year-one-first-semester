@@ -75,6 +75,202 @@
     }
   };
 
+  /* ---- upload new materials ------------------------------------------
+     Sends files and pasted text to the upload Worker (upload-worker/),
+     which keeps them in a private R2 bucket, and lists what is already
+     there. The upload code is asked for once and kept in this browser. */
+  V.upload = function () {
+    var api = (typeof UPLOAD_API !== 'undefined' && UPLOAD_API) ? UPLOAD_API.replace(/\/$/, '') : '';
+    var CK = A.PK + 'upcode', MAX = 95 * 1024 * 1024, picked = [];
+    var esc = A.esc;
+    function code() { try { return localStorage.getItem(CK) || ''; } catch (e) { return ''; } }
+    function setCode(v) { try { if (v) localStorage.setItem(CK, v); else localStorage.removeItem(CK); } catch (e) {} }
+    function size(n) {
+      return n < 1024 ? n + ' B' : n < 1048576 ? Math.round(n / 1024) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+    }
+    function courseName(c) {
+      var s = A.subOf(c);
+      return s ? s.label : c === 'other' ? 'Other / not sure' : 'No course chosen';
+    }
+    function kindLabel(it) {
+      if (it.kind === 'text') return 'text';
+      var m = /\.([a-z0-9]{1,5})$/i.exec(it.name || '');
+      return m ? m[1] : (it.type || 'file').split('/').pop().slice(0, 5);
+    }
+
+    var head = '<section class="shead" style="border:none"><div class="code">Upload</div>' +
+      '<h1>Send in new materials</h1><p>Slides, PDFs, Word documents, photos of notes, or just ' +
+      'text and links. Everything sent here is kept privately for the next update of this site, ' +
+      'and this semester’s slides come first.</p></section>';
+    if (!api) {
+      A.h('<div class="wrap"><div class="upwrap">' + head + '<div class="upcard"><p>Uploads are ' +
+        'not switched on yet. Check back soon.</p></div></div></div>');
+      return;
+    }
+    var opts = '<option value="">Which course is it for? (optional)</option>' +
+      COURSES.map(function (s) {
+        return '<option value="' + s.code + '">' + esc(s.label + ' — ' + s.name) + '</option>';
+      }).join('') + '<option value="other">Another course / not sure</option>';
+
+    A.h('<div class="wrap"><div class="upwrap">' + head +
+      '<div class="upcard" id="upgate" hidden>' +
+      '<label class="lab" for="upcode-i">Upload code</label>' +
+      '<input class="txt" id="upcode-i" type="text" autocomplete="off" autocapitalize="none" ' +
+      'spellcheck="false" placeholder="Type the upload code you were given">' +
+      '<div class="uprow"><button class="btn pri" id="upcode-go">Continue</button></div>' +
+      '<div class="upmsg" id="upcode-msg">You only need to enter it once on this device.</div></div>' +
+      '<div id="upmain" hidden>' +
+      '<form class="upcard" id="upform">' +
+      '<div class="upfield"><label class="lab" for="upcourse">Course</label>' +
+      '<select id="upcourse">' + opts + '</select></div>' +
+      '<div class="upfield"><span class="lab">Files</span>' +
+      '<label class="updrop" id="updrop"><input type="file" id="upfiles" multiple>' +
+      '<b>Choose files or drop them here</b>pptx, PDF, Word, photos, anything. Up to 95 MB at a time.</label>' +
+      '<div class="uppicked" id="uppicked"></div></div>' +
+      '<div class="upfield"><label class="lab" for="upnote">Text or links (optional)</label>' +
+      '<textarea id="upnote" placeholder="Paste a link, the week’s topics, or anything the ' +
+      'lecturer said that is not in the slides."></textarea></div>' +
+      '<div class="uprow"><button class="btn pri" type="submit" id="upgo">Upload</button>' +
+      '<button class="uplink" type="button" id="upforget">Change upload code</button></div>' +
+      '<div class="upbar" id="upbar" hidden><i></i></div><div class="upmsg" id="upmsg"></div></form>' +
+      '<section class="uplist"><h2>Uploaded so far</h2><div id="upitems">' +
+      '<p class="upmsg">Loading…</p></div></section></div>' +
+      '</div></div>');
+
+    var gate = A.el('upgate'), main = A.el('upmain');
+    function showGate(msg) {
+      gate.hidden = false; main.hidden = true;
+      if (msg) { A.el('upcode-msg').textContent = msg; A.el('upcode-msg').className = 'upmsg no'; }
+      A.el('upcode-i').focus();
+    }
+    function showMain() { gate.hidden = true; main.hidden = false; loadList(); }
+    A.el('upcode-go').addEventListener('click', function () {
+      var v = A.el('upcode-i').value.trim();
+      if (!v) return;
+      setCode(v); showMain();
+    });
+    A.el('upcode-i').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); A.el('upcode-go').click(); }
+    });
+    A.el('upforget').addEventListener('click', function () { setCode(''); showGate(); });
+
+    function drawPicked() {
+      A.el('uppicked').innerHTML = picked.map(function (f, i) {
+        return '<div><span>' + esc(f.name) + ' <span style="color:var(--ink3)">· ' + size(f.size) +
+          '</span></span><button type="button" data-rm="' + i + '">Remove</button></div>';
+      }).join('');
+    }
+    function add(list) {
+      for (var i = 0; i < list.length; i++) picked.push(list[i]);
+      drawPicked();
+    }
+    A.el('upfiles').addEventListener('change', function (e) { add(e.target.files); e.target.value = ''; });
+    A.el('uppicked').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-rm]');
+      if (b) { picked.splice(+b.getAttribute('data-rm'), 1); drawPicked(); }
+    });
+    var drop = A.el('updrop');
+    ['dragenter', 'dragover'].forEach(function (t) {
+      drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add('on'); });
+    });
+    ['dragleave', 'drop'].forEach(function (t) {
+      drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove('on'); });
+    });
+    drop.addEventListener('drop', function (e) { if (e.dataTransfer) add(e.dataTransfer.files); });
+
+    function msg(t, cls) { var m = A.el('upmsg'); m.textContent = t; m.className = 'upmsg' + (cls ? ' ' + cls : ''); }
+    A.el('upform').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var note = A.el('upnote').value.trim();
+      if (!picked.length && !note) return msg('Choose a file or type something first.', 'no');
+      var total = picked.reduce(function (a, f) { return a + f.size; }, 0);
+      if (total > MAX) return msg('That is ' + size(total) + '. Send it in smaller batches (under 95 MB each).', 'no');
+      var fd = new FormData();
+      fd.append('course', A.el('upcourse').value);
+      fd.append('note', note);
+      picked.forEach(function (f) { fd.append('files', f, f.name); });
+      var go = A.el('upgo'), bar = A.el('upbar');
+      go.disabled = true; bar.hidden = false; bar.firstChild.style.width = '0';
+      msg('Uploading…');
+      var x = new XMLHttpRequest();
+      x.open('POST', api + '/upload');
+      x.setRequestHeader('X-Upload-Code', code());
+      x.upload.onprogress = function (ev) {
+        if (ev.lengthComputable) bar.firstChild.style.width = Math.round(ev.loaded / ev.total * 100) + '%';
+      };
+      x.onload = function () {
+        go.disabled = false; bar.hidden = true;
+        var r = {}; try { r = JSON.parse(x.responseText || '{}'); } catch (err) {}
+        if (x.status === 200) {
+          picked = []; drawPicked(); A.el('upnote').value = '';
+          msg('Sent. Thank you — it is in the list below.', 'ok');
+          loadList();
+        } else if (x.status === 401) {
+          setCode(''); showGate(r.error || 'That upload code is not right.');
+        } else msg(r.error || 'The upload failed. Check your connection and try again.', 'no');
+      };
+      x.onerror = function () {
+        go.disabled = false; bar.hidden = true;
+        msg('The upload failed. Check your connection and try again.', 'no');
+      };
+      x.send(fd);
+    });
+
+    function loadList() {
+      var box = A.el('upitems');
+      fetch(api + '/list', { headers: { 'X-Upload-Code': code() } }).then(function (r) {
+        if (r.status === 401) { setCode(''); showGate('That upload code is not right.'); return null; }
+        return r.json();
+      }).then(function (d) {
+        if (!d) return;
+        var items = d.items || [];
+        if (!items.length) { box.innerHTML = '<p class="upmsg">Nothing uploaded yet.</p>'; return; }
+        var batches = [], byId = {};
+        items.forEach(function (it) {
+          var id = it.batch || it.key;
+          if (!byId[id]) { byId[id] = { at: it.uploadedAt, course: it.course, files: [], notes: [] }; batches.push(byId[id]); }
+          (it.kind === 'text' ? byId[id].notes : byId[id].files).push(it);
+        });
+        box.innerHTML = batches.map(function (b) {
+          var when = new Date(b.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric',
+            hour: '2-digit', minute: '2-digit' });
+          return '<div class="upbatch"><div class="bh"><b>' + esc(courseName(b.course)) + '</b><span>' +
+            esc(when) + '</span></div>' +
+            b.notes.map(function (n) {
+              return '<div class="upnote">' + esc(n.preview) + (n.size > 400 ? '… ' +
+                '<button class="uplink" data-key="' + esc(n.key) + '" data-name="note.txt">full text</button>' : '') + '</div>';
+            }).join('') +
+            b.files.map(function (f) {
+              return '<div class="upitem"><span class="ty">' + esc(kindLabel(f)) + '</span>' +
+                '<span class="nm">' + esc(f.name) + '</span><span class="sz">' + size(f.size) + '</span>' +
+                '<button class="btn sm" data-key="' + esc(f.key) + '" data-name="' + esc(f.name) + '">Download</button></div>';
+            }).join('') + '</div>';
+        }).join('');
+      }).catch(function () {
+        box.innerHTML = '<p class="upmsg no">Could not load the list. Check your connection and refresh.</p>';
+      });
+    }
+    A.el('upitems').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-key]');
+      if (!b) return;
+      var label = b.textContent;
+      b.textContent = 'Opening…';
+      fetch(api + '/file/' + encodeURIComponent(b.getAttribute('data-key')),
+        { headers: { 'X-Upload-Code': code() } }).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        return r.blob();
+      }).then(function (blob) {
+        var u = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = u; a.download = b.getAttribute('data-name') || 'file';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(u); }, 30000);
+        b.textContent = label;
+      }).catch(function () { b.textContent = 'Failed — retry'; });
+    });
+
+    if (code()) showMain(); else showGate();
+  };
+
   /* ---- progress ------------------------------------------------------ */
   V.progress = function () {
     var p = A.prog();

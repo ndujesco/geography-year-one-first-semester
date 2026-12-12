@@ -1,6 +1,10 @@
 /* The first-semester 100L courses. Topic content lives in data/<file>.js and
    is fetched the first time a course is opened. `group` decides which block
    of the home page a course sits in. */
+/* Address of the upload Worker (upload-worker/). Empty until it is deployed;
+   the Upload page then says uploads are not switched on yet. */
+var UPLOAD_API = '';
+
 var COURSES = [
   { code: 'GRY111', label: 'GRY 111', file: 'gry111', n: 12, group: 'core',
     name: 'Introduction to Physical Geography',
@@ -11,6 +15,9 @@ var COURSES = [
   { code: 'GRY116', label: 'GRY 116', file: 'gry116', n: 12, group: 'core',
     name: 'Introduction to Human Geography',
     blurb: 'The cultural landscape, determinism versus possibilism, spatial organisation, the ecumene, population density, settlements and urbanisation.' },
+  { code: 'GRY122', label: 'GRY 122', file: 'gry122', n: 7, group: 'core',
+    name: 'Introduction to Environmental Science',
+    blurb: 'From this semester’s slides: the environment and resources, approaches to environmental science, the four spheres, the layers of the atmosphere, and sustainable development.' },
   { code: 'GRY139', label: 'GRY 139', file: 'gry139', n: 8, group: 'core',
     name: 'Geography of Lagos State',
     blurb: 'Lagos from Eko to megacity: history, administration, physical setting, people, industry, transport, markets and housing.' },

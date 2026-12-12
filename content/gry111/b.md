@@ -66,6 +66,8 @@ From about 50 km to the **mesopause** at about 80–90 km. Temperature **falls**
 h4: The thermosphere
 From the mesopause outwards, with no clear upper limit. Temperature **rises** steeply with height because atomic oxygen absorbs ultraviolet radiation, but the air is so thin that it would not feel hot. Above about 100 km, solar X-rays and ultraviolet radiation ionise the gases, creating the **ionosphere**, which reflects radio waves back to earth and produces the **aurora** (northern and southern lights). The outermost fringe, where gas molecules escape into space, is sometimes called the **exosphere**.
 
+note[See also]: [GRY 122, Topic 5](#/s/GRY122/5) covers the same layers from this semester's Environmental Science slides. It uses mile figures from an older scheme (e.g. the stratosphere to about 18 miles), so check which figures each lecturer expects.
+
 key: Temperature goes **down–up–down–up**: falling in the troposphere, rising in the stratosphere (ozone), falling in the mesosphere, rising in the thermosphere (atomic oxygen). Each rise is caused by a gas absorbing solar ultraviolet radiation.
 
 ## Other ways of dividing the atmosphere

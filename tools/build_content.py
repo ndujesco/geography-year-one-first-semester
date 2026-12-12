@@ -18,7 +18,7 @@ CONTENT, DATA = ROOT / 'content', ROOT / 'data'
 
 # file -> (code shown in the app, expected topic count)
 COURSES = {
-    'gry111': ('GRY111', 12), 'gry114': ('GRY114', 10), 'gry116': ('GRY116', 12),
+    'gry111': ('GRY111', 12), 'gry114': ('GRY114', 10), 'gry116': ('GRY116', 12), 'gry122': ('GRY122', 7),
     'gry139': ('GRY139', 8), 'maps': ('MAPS', 5), 'eng': ('ENG', 10),
     'phl': ('PHL', 9), 'soc112': ('SOC112', 9), 'mas111': ('MAS111', 8),
 }

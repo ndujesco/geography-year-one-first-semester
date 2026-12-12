@@ -1,1 +1,1 @@
-var STATS = {"topics": 83, "mcq": 884, "theory": 113, "past": 46};
+var STATS = {"topics": 90, "mcq": 967, "theory": 120, "past": 46};
