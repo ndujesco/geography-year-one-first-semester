@@ -78,6 +78,8 @@ Give a topic a `semester:` line under its title in `content/`, for example `seme
 
 The home page links to an Upload page (`#/upload`). There, Kene and classmates send new materials: pptx, PDF, Word, photos, or pasted text and links. The page also lists everything uploaded so far.
 
+- Files open on the page itself (`src/viewer.js`): PDFs, photos, recordings and text in the browser, and pptx/Word/Excel in Microsoft's online viewer (up to 10 MB, Excel 5 MB). Opening uses a signed link that lasts two hours (`/link` and `/open` in the Worker, secret `LINK_SECRET`).
+- Each upload shows "Not on the site yet" until it is listed in `content/uploads.json`. After that it shows "On the site" with its topics, and those topics get a button that opens the original file.
 - Uploads go to a small Cloudflare Worker in `upload-worker/`. It stores them in a private R2 bucket, `gry100-uploads`; nothing is ever public.
 - Every request needs the upload code. It is a Worker secret (`UPLOAD_CODE`), and a local copy sits in `upload-worker/.upload-code`, which is gitignored.
 - Each upload sends the site owner an email through Gmail (`src/mail.js`). It needs two Worker secrets, `MAIL_USER` (the Gmail address) and `MAIL_PASS` (a Gmail app password); `MAIL_TO` is optional. If the email fails, the upload is still saved.
@@ -88,5 +90,16 @@ cd upload-worker
 npx wrangler r2 bucket create gry100-uploads   # once
 npx wrangler deploy
 npx wrangler secret put UPLOAD_CODE            # paste the code
+openssl rand -hex 32 | npx wrangler secret put LINK_SECRET
 npx wrangler r2 object get gry100-uploads/<key> --remote --file <out>   # fetch a file
+```
+
+Updating the notes from uploads:
+
+```sh
+python3 tools/uploads.py                  # what is waiting
+python3 tools/uploads.py pull             # download it to ../materials/uploads/<date>/
+# ...write it into content/, with a `semester:` line on each topic...
+python3 tools/uploads.py added <batch id> GRY122/1 GRY122/2
+./build.sh                                # then commit and push
 ```

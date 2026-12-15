@@ -790,6 +790,40 @@ footer a{color:var(--accent);border-bottom:1px solid var(--accent-edge);}
 .subs .subcard:only-child{grid-column:1/-1;}
 .srcnote{margin-top:12px;font-family:var(--mono);font-size:11.5px;line-height:1.55;
   color:var(--ink3);max-width:70ch;}
+.upsum{font-family:var(--sans);font-size:14.5px;color:var(--ink2);margin:0 0 12px;}
+.upopen{font:inherit;color:var(--ink);text-align:left;font-weight:600;overflow-wrap:anywhere;}
+.upopen:hover{color:var(--accent);text-decoration:underline;}
+.upact{display:flex;gap:8px;flex:none;}
+.upst{display:block;width:fit-content;margin-top:6px;font-family:var(--sans);font-size:12.5px;font-weight:500;line-height:1.45;
+  padding:2px 8px;border-radius:3px;border:1px solid;}
+.upst.wait{color:var(--flag);background:var(--flag-bg);border-color:var(--flag);}
+.upst.done{color:var(--ok);background:var(--ok-bg);border-color:var(--ok-edge);}
+.upst a{text-decoration:underline;color:inherit;}
+.upnote a,.dvt a{color:var(--accent);text-decoration:underline;overflow-wrap:anywhere;}
+.doclinks{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:16px;}
+.doclinks > span{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--ink3);}
+.doclinks .btn{text-align:left;overflow-wrap:anywhere;}
+.semcourse .doclinks{margin:0;padding:12px 18px;border-top:1px solid var(--rule2);}
+@media (max-width:600px){.upitem{flex-wrap:wrap;}.upitem .nm{flex-basis:calc(100% - 64px);}.upact{width:100%;}.upact .btn{flex:1;justify-content:center;}}
+html.docopen{overflow:hidden;}
+.docv{position:fixed;inset:0;z-index:70;background:var(--ground);display:flex;flex-direction:column;}
+.dvh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--rule);background:var(--paper);}
+.dvh b{flex:1 1 180px;min-width:0;font-family:var(--sans);font-size:15px;font-weight:600;overflow-wrap:anywhere;}
+.dvh [hidden]{display:none;}
+@media (max-width:600px){.dvh b{flex-basis:100%;}.dvh .btn{flex:1;justify-content:center;}}
+.dvb{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:center;-webkit-overflow-scrolling:touch;}
+.dvb iframe{flex:1;width:100%;border:0;background:#fff;}
+.dvb .dvm:last-child{margin:auto;padding:30px 22px;max-width:46ch;text-align:center;color:var(--ink2);font-size:17px;}
+.dvi{max-width:100%;height:auto;margin:auto;display:block;}
+.dvb audio{margin:auto;width:min(520px,92%);}
+.dvb video{margin:auto;max-width:100%;max-height:100%;}
+.dvt{width:100%;max-width:760px;margin:0 auto;padding:26px 20px 60px;white-space:pre-wrap;overflow-wrap:anywhere;
+  font-family:var(--serif);font-size:17px;line-height:1.6;color:var(--ink);}
+.dvp{width:100%;max-width:960px;padding:12px;}
+.dvp > div{background:#fff;margin:0 auto 12px;width:100%;box-shadow:0 1px 4px rgba(0,0,0,.25);}
+.dvp canvas{display:block;width:100%;height:100%;}
+.dvf{padding:7px 16px;border-top:1px solid var(--rule);background:var(--paper);font-family:var(--sans);font-size:12.5px;color:var(--ink3);}
+.dvf[hidden]{display:none;}
 .semsec{border:1px solid var(--accent-edge);background:var(--accent-bg);border-radius:6px;padding:26px 24px 16px;margin:10px 0 0;}
 .semsec .eyebrow{color:var(--accent);font-weight:600;}
 .semsec > h2{font-size:clamp(24px,3.4vw,32px);letter-spacing:-.025em;margin-top:8px;}
@@ -862,6 +896,7 @@ footer a{color:var(--accent);border-bottom:1px solid var(--accent-edge);}
 <script>
 var STATS = {"topics": 90, "mcq": 967, "theory": 120, "past": 46};
 var SEMESTER = [{"c": "GRY122", "n": 1, "t": "Knowing About Home: Human Impact and the Oceans", "s": "Lecture 1 (film screenings)"}, {"c": "GRY122", "n": 2, "t": "The Environment, Resources and Environmental Science", "s": "Lecture 2 slides"}, {"c": "GRY122", "n": 3, "t": "Approaches to the Study of Environmental Science", "s": "Lecture 3 slides"}, {"c": "GRY122", "n": 4, "t": "The Four Spheres and the Atmosphere", "s": "Lecture 4 slides"}, {"c": "GRY122", "n": 5, "t": "The Temperature Layers of the Atmosphere", "s": "Lecture 5 slides"}, {"c": "GRY122", "n": 6, "t": "The Lithosphere, Hydrosphere and Biosphere", "s": "Lecture 6 slides"}, {"c": "GRY122", "n": 7, "t": "Environment and Sustainable Development", "s": "Lecture 7 slides"}];
+var UPLOADS_ADDED = [{"key": "uploads/2026-12-15/20261215T141725-13340a2d-102_lect_1_7_1_1.pptx", "name": "102_lect_1_7 (1) (1).pptx", "kind": "file", "topics": ["GRY122/1", "GRY122/2", "GRY122/3", "GRY122/4", "GRY122/5", "GRY122/6", "GRY122/7"], "added": "2026-12-15"}];
 /* The first-semester 100L courses. Topic content lives in data/<file>.js and
    is fetched the first time a course is opened. `group` decides which block
    of the home page a course sits in. */
@@ -1857,8 +1892,16 @@ var APP = (function () {
           return '<li><a href="#/s/' + s.code + '/' + t.n + '"><span class="n">' + t.n + '</span>' +
             '<span class="b"><span class="t">' + esc(t.t) + '</span><span class="l">' + esc(t.s) + '</span></span>' +
             '<span class="dot' + (r.read ? ' on' : '') + '"' + (r.read ? ' title="Read"' : '') + '></span></a></li>';
-        }).join('') + '</ol></div>';
+        }).join('') + '</ol>' + docLinks(s.code) + '</div>';
     }).join('');
+  }
+  /* Buttons that open the uploaded originals behind a topic or course. */
+  function docLinks(code, n) {
+    var ds = APP.docsFor ? APP.docsFor(code, n) : [];
+    if (!ds.length) return '';
+    return '<div class="doclinks"><span>Original ' + (ds.length === 1 ? 'file' : 'files') + '</span>' + ds.map(function (d) {
+      return '<button class="btn sm" data-open="' + esc(d.key) + '" data-name="' + esc(d.name) + '">Open ' + esc(d.name) + '</button>';
+    }).join('') + '</div>';
   }
   var UPCTA = '<a class="upcta" href="#/upload"><span><b>Got new slides or notes?</b> Upload them here: ' +
     'pptx, PDF, Word, photos, or just text and links. They are added to this section in the next ' +
@@ -2037,7 +2080,7 @@ var APP = (function () {
         '</a> &middot; Topic ' + n + ' of ' + s.n +
         (c.sem ? ' <span class="sembadge">This semester · ' + esc(c.sem) + '</span>' : '') + '</div><h1>' + esc(c.t) + '</h1>' +
         (c.brief ? '<p class="brief">' + R.inl(c.brief) + '</p>' : '') +
-        (c.source ? '<p class="srcnote">' + R.inl(c.source) + '</p>' : '') + '</header>' +
+        (c.source ? '<p class="srcnote">' + R.inl(c.source) + '</p>' : '') + docLinks(code, n) + '</header>' +
         (c.outcomes && c.outcomes.length
           ? '<div class="lo"><h4>By the end of this topic you can</h4><ul>' +
             c.outcomes.map(function (o) { return '<li>' + R.inl(o) + '</li>'; }).join('') +
@@ -2492,6 +2535,229 @@ var APP = (function () {
   APP.quizClear = function () { Q = null; };
   APP.chapterQuestions = chapterQuestions;
 })();
+/* Opens an uploaded file over the page. The upload Worker hands out a link
+   that works for two hours; PDFs, photos, recordings and text are shown by
+   the browser itself, slides and Word/Excel files by Microsoft's online
+   viewer. Every file can also be downloaded from here. */
+(function () {
+  var A = APP, esc = A.esc;
+  var API = (typeof UPLOAD_API !== 'undefined' && UPLOAD_API) ? UPLOAD_API.replace(/\/$/, '') : '';
+  var CK = A.PK + 'upcode';
+  var PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
+  var MB = 1048576, box = null, back = null, cleanup = null;
+
+  A.upCode = function () { try { return localStorage.getItem(CK) || ''; } catch (e) { return ''; } };
+  A.setUpCode = function (v) { try { if (v) localStorage.setItem(CK, v); else localStorage.removeItem(CK); } catch (e) {} };
+  A.fileSize = function (n) {
+    return n < 1024 ? n + ' B' : n < MB ? Math.round(n / 1024) + ' KB' : (n / MB).toFixed(1) + ' MB';
+  };
+  A.linkify = function (t) {
+    return esc(t).replace(/https?:\/\/[^\s<]+/g, function (u) {
+      var tail = (/(?:&(?:quot|#39|gt|lt);|[.,;:!?)\]])+$/.exec(u) || [''])[0];
+      u = u.slice(0, u.length - tail.length);
+      return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>' + tail;
+    });
+  };
+  /* Uploads already written into the notes (content/uploads.json). */
+  A.addedInfo = function (key) {
+    var l = typeof UPLOADS_ADDED !== 'undefined' ? UPLOADS_ADDED : [];
+    for (var i = 0; i < l.length; i++) if (l[i].key === key) return l[i];
+    return null;
+  };
+  A.docsFor = function (code, n) {
+    return (typeof UPLOADS_ADDED !== 'undefined' ? UPLOADS_ADDED : []).filter(function (u) {
+      return u.kind !== 'text' && u.topics.some(function (t) { return n ? t === code + '/' + n : t.split('/')[0] === code; });
+    });
+  };
+
+  A.upFetch = function (path, signal) {
+    return fetch(API + path, { headers: { 'X-Upload-Code': A.upCode() }, signal: signal, cache: 'no-store' }).then(function (r) {
+      if (r.status === 401) { var e = new Error('code'); e.code = true; throw e; }
+      if (!r.ok) throw new Error(String(r.status));
+      return r;
+    });
+  };
+  A.downloadDoc = function (key, name, btn) {
+    function set(t, busy) { if (btn) { btn.textContent = t; btn.disabled = busy; } }
+    set('Downloading…', true);
+    return A.upFetch('/file/' + encodeURIComponent(key)).then(function (r) { return r.blob(); }).then(function (blob) {
+      var u = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = u; a.download = name || 'file';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 30000);
+      set('Download', false);
+    }).catch(function () { set('Failed, try again', false); });
+  };
+
+  A.openDoc = function (key, name) {
+    if (box) close();
+    back = document.activeElement;
+    box = document.createElement('div');
+    box.className = 'docv'; box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', name);
+    box.innerHTML = '<div class="dvh"><b>' + esc(name) + '</b>' +
+      '<a class="btn sm" id="dv-new" target="_blank" rel="noopener" hidden>Open in new tab</a>' +
+      '<button class="btn sm" id="dv-dl">Download</button>' +
+      '<button class="btn sm pri" id="dv-x">Close</button></div>' +
+      '<div class="dvb" id="dv-b"><p class="dvm">Opening…</p></div><div class="dvf" id="dv-f" hidden></div>';
+    document.body.appendChild(box);
+    document.documentElement.classList.add('docopen');
+    A.el('dv-x').addEventListener('click', leave);
+    A.el('dv-dl').addEventListener('click', function () { A.downloadDoc(key, name, A.el('dv-dl')); });
+    A.el('dv-x').focus();
+    /* A history step, so the phone's Back button closes the file. */
+    history.pushState({ doc: 1 }, '');
+    var mine = box;
+    getLink(key, 3).then(function (d) {
+      if (box === mine) show(d.url, d.ext, d.size, mine);
+    }).catch(function (e) {
+      if (box !== mine) return;
+      if (e.code) { A.setUpCode(''); say('This needs the upload code. Close this, then enter the code on the Upload page.'); }
+      else say('Could not open this file. Check your connection and try again.');
+    });
+  };
+
+  /* Asks for the link, trying again if a weak connection leaves it hanging. */
+  function getLink(key, tries) {
+    var ac = new AbortController(), t = setTimeout(function () { ac.abort(); }, 8000);
+    return A.upFetch('/link/' + encodeURIComponent(key), ac.signal).then(function (r) { return r.json(); })
+      .then(function (d) { clearTimeout(t); return d; }, function (e) {
+        clearTimeout(t);
+        if (e.code || tries <= 1) throw e;
+        return getLink(key, tries - 1);
+      });
+  }
+  function say(t) { A.el('dv-b').innerHTML = '<p class="dvm">' + esc(t) + '</p>'; }
+  function foot(t) { var f = A.el('dv-f'); f.textContent = t; f.hidden = !t; }
+  function newTab(u) { var a = A.el('dv-new'); a.href = u; a.hidden = false; }
+
+  function show(url, ext, size, mine) {
+    var b = A.el('dv-b');
+    if (/^(pptx?|docx?|xlsx?)$/.test(ext)) {
+      var lim = /^xls/.test(ext) ? 5 : 10;
+      if (size > lim * MB) return say('This file is ' + A.fileSize(size) + ', too big for the online viewer. Use Download to open it on your device.');
+      var v = 'https://view.officeapps.live.com/op/';
+      b.innerHTML = '<iframe title="' + esc(ext) + ' viewer" allowfullscreen src="' + v + 'embed.aspx?src=' +
+        encodeURIComponent(url) + '"></iframe>';
+      newTab(v + 'view.aspx?src=' + encodeURIComponent(url));
+      foot('Shown with Microsoft’s online viewer. If it stays blank, use Download.');
+    } else if (ext === 'pdf') {
+      newTab(url);
+      /* Phones and tablets cannot page through a PDF inside a page. */
+      var touch = /iPad|iPhone|iPod|Android/i.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (navigator.pdfViewerEnabled && !touch) b.innerHTML = '<iframe title="PDF" src="' + esc(url) + '"></iframe>';
+      else pdf(url, b, mine);
+    } else if (/^(jpe?g|png|gif|webp|bmp|avif|hei[cf])$/.test(ext)) {
+      newTab(url);
+      var im = new Image();
+      im.alt = ''; im.className = 'dvi';
+      im.onload = function () { if (box === mine) { b.innerHTML = ''; b.appendChild(im); } };
+      im.onerror = function () {
+        if (box === mine) say('This browser cannot show this kind of photo (' + ext.toUpperCase() + '). Use Download to open it on your device.');
+      };
+      im.src = url;
+    } else if (/^(mp3|m4a|aac|ogg|opus|wav)$/.test(ext)) {
+      b.innerHTML = '<audio controls preload="metadata" src="' + esc(url) + '"></audio>';
+    } else if (/^(mp4|mov|webm)$/.test(ext)) {
+      b.innerHTML = '<video controls playsinline preload="metadata" src="' + esc(url) + '"></video>';
+    } else if (/^(txt|csv|md)$/.test(ext)) {
+      newTab(url);
+      fetch(url).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
+        if (box === mine) b.innerHTML = '<pre class="dvt">' + A.linkify(t) + '</pre>';
+      }).catch(function () { if (box === mine) say('Could not open this file. Use Download instead.'); });
+    } else say('This type of file cannot be shown here. Use Download to open it on your device.');
+  }
+
+  /* Draws pages only when they come near the screen, so a long scan does not
+     use up a phone's memory. */
+  function pdf(url, b, mine) {
+    import(PDFJS + 'pdf.min.mjs').then(function (lib) {
+      lib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs';
+      var task = lib.getDocument({ url: url, isEvalSupported: false });
+      task.onProgress = function (p) {
+        var m = box === mine && b.querySelector('.dvm');
+        if (m && p.total) m.textContent = 'Opening… ' + Math.min(100, Math.round(p.loaded / p.total * 100)) + '%';
+      };
+      return task.promise.then(function (doc) {
+        if (box !== mine) return task.destroy();
+        return doc.getPage(1).then(function (p1) {
+          if (box !== mine) return task.destroy();
+          var v1 = p1.getViewport({ scale: 1 }), list = document.createElement('div');
+          list.className = 'dvp';
+          for (var i = 1; i <= doc.numPages; i++) {
+            var d = document.createElement('div');
+            d.setAttribute('data-p', i); d.style.aspectRatio = v1.width + ' / ' + v1.height;
+            list.appendChild(d);
+          }
+          b.innerHTML = ''; b.appendChild(list);
+          foot(doc.numPages + (doc.numPages === 1 ? ' page' : ' pages'));
+          var io = new IntersectionObserver(function (es) {
+            es.forEach(function (e) {
+              var el = e.target;
+              if (!e.isIntersecting) { el.innerHTML = ''; el.on = false; return; }
+              if (el.on) return;
+              el.on = true;
+              doc.getPage(+el.getAttribute('data-p')).then(function (pg) {
+                if (!el.on) return;
+                var base = pg.getViewport({ scale: 1 });
+                el.style.aspectRatio = base.width + ' / ' + base.height;
+                var dpr = Math.min(window.devicePixelRatio || 1, 2);
+                var vp = pg.getViewport({ scale: el.clientWidth / base.width * dpr });
+                var c = document.createElement('canvas');
+                c.width = vp.width; c.height = vp.height;
+                el.innerHTML = ''; el.appendChild(c);
+                return pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+              }).catch(function () {});
+            });
+          }, { root: b, rootMargin: '900px 0px' });
+          [].slice.call(list.children).forEach(function (x) { io.observe(x); });
+          cleanup = function () { io.disconnect(); task.destroy(); };
+        });
+      });
+    }).catch(function () {
+      if (box === mine) say('Could not show this PDF here. Use “Open in new tab” or Download.');
+    });
+  }
+
+  function close() {
+    if (!box) return;
+    if (cleanup) { cleanup(); cleanup = null; }
+    box.remove(); box = null;
+    document.documentElement.classList.remove('docopen');
+    if (back && back.focus) back.focus();
+  }
+  /* Close button and Esc: close now, then remove our history step. The embedded
+     viewers can add steps of their own, so going back alone is not enough. */
+  var ours = false;
+  function leave() {
+    close();
+    if (history.state && history.state.doc) { ours = true; history.back(); }
+  }
+  window.addEventListener('popstate', function () { if (ours) ours = false; else close(); });
+  window.addEventListener('hashchange', close);
+  /* Keys stay with the open file, not the quiz or search behind it. */
+  document.addEventListener('keydown', function (e) {
+    if (!box) return;
+    if (e.key === 'Escape') { e.preventDefault(); leave(); }
+    if (e.key === 'Tab') {
+      var f = [].slice.call(box.querySelectorAll('a[href]:not([hidden]),button,iframe,audio,video'));
+      var i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    }
+    e.stopImmediatePropagation();
+  }, true);
+  /* Any element with data-open="<key>" opens that file. Without the upload
+     code on this device, the Upload page asks for it first. */
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-open]');
+    if (!t) return;
+    e.preventDefault();
+    if (!A.upCode()) { A.set(A.PK + 'upnext', { key: t.getAttribute('data-open'), name: t.getAttribute('data-name') }); A.go('#/upload'); return; }
+    A.openDoc(t.getAttribute('data-open'), t.getAttribute('data-name') || 'File');
+  });
+})();
 /* -- past questions, formulas, progress, search, boot -------------------- */
 (function () {
   var A = APP, V = A.VIEWS;
@@ -2575,13 +2841,8 @@ var APP = (function () {
      there. The upload code is asked for once and kept in this browser. */
   V.upload = function () {
     var api = (typeof UPLOAD_API !== 'undefined' && UPLOAD_API) ? UPLOAD_API.replace(/\/$/, '') : '';
-    var CK = A.PK + 'upcode', MAX = 95 * 1024 * 1024, picked = [];
-    var esc = A.esc;
-    function code() { try { return localStorage.getItem(CK) || ''; } catch (e) { return ''; } }
-    function setCode(v) { try { if (v) localStorage.setItem(CK, v); else localStorage.removeItem(CK); } catch (e) {} }
-    function size(n) {
-      return n < 1024 ? n + ' B' : n < 1048576 ? Math.round(n / 1024) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
-    }
+    var MAX = 95 * 1024 * 1024, picked = [];
+    var esc = A.esc, size = A.fileSize, code = A.upCode, setCode = A.setUpCode;
     function courseName(c) {
       var s = A.subOf(c);
       return s ? s.label : c === 'other' ? 'Other / not sure' : 'No course chosen';
@@ -2638,6 +2899,12 @@ var APP = (function () {
       A.el('upcode-i').focus();
     }
     function showMain() { gate.hidden = true; main.hidden = false; loadList(); }
+    /* Set when someone tapped a file elsewhere on the site before entering the code. */
+    function openNext() {
+      var nx = A.get(A.PK + 'upnext', null);
+      A.set(A.PK + 'upnext', null);
+      if (nx && nx.key) A.openDoc(nx.key, nx.name || 'File');
+    }
     A.el('upcode-go').addEventListener('click', function () {
       var v = A.el('upcode-i').value.trim();
       if (!v) return;
@@ -2710,6 +2977,18 @@ var APP = (function () {
       x.send(fd);
     });
 
+    function status(it) {
+      var a = A.addedInfo(it.key);
+      if (!a) return '<span class="upst wait">Not on the site yet</span>';
+      var by = {};
+      a.topics.forEach(function (t) { var q = t.split('/'); (by[q[0]] = by[q[0]] || []).push(+q[1]); });
+      return '<span class="upst done">On the site' + (a.note ? ' · ' + esc(a.note) : '') + Object.keys(by).map(function (c) {
+        return ' · ' + esc(courseName(c)) + (by[c].length > 1 ? ' topics ' : ' topic ') + by[c].map(function (n) {
+          return '<a href="#/s/' + c + '/' + n + '">' + n + '</a>';
+        }).join(', ');
+      }).join('') + '</span>';
+    }
+
     function loadList() {
       var box = A.el('upitems');
       fetch(api + '/list', { headers: { 'X-Upload-Code': code() } }).then(function (r) {
@@ -2717,6 +2996,7 @@ var APP = (function () {
         return r.json();
       }).then(function (d) {
         if (!d) return;
+        openNext();
         var items = d.items || [];
         if (!items.length) { box.innerHTML = '<p class="upmsg">Nothing uploaded yet.</p>'; return; }
         var batches = [], byId = {};
@@ -2725,19 +3005,25 @@ var APP = (function () {
           if (!byId[id]) { byId[id] = { at: it.uploadedAt, course: it.course, files: [], notes: [] }; batches.push(byId[id]); }
           (it.kind === 'text' ? byId[id].notes : byId[id].files).push(it);
         });
-        box.innerHTML = batches.map(function (b) {
+        var waiting = items.filter(function (it) { return !A.addedInfo(it.key); }).length;
+        box.innerHTML = '<p class="upsum">' + (waiting
+          ? '<b>' + waiting + '</b> waiting to be added to the notes' + (items.length > waiting ? ', <b>' + (items.length - waiting) + '</b> already on the site' : '')
+          : 'Everything here is already on the site') + '.</p>' + batches.map(function (b) {
           var when = new Date(b.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric',
             hour: '2-digit', minute: '2-digit' });
           return '<div class="upbatch"><div class="bh"><b>' + esc(courseName(b.course)) + '</b><span>' +
             esc(when) + '</span></div>' +
             b.notes.map(function (n) {
-              return '<div class="upnote">' + esc(n.preview) + (n.size > 400 ? '… ' +
-                '<button class="uplink" data-key="' + esc(n.key) + '" data-name="note.txt">full text</button>' : '') + '</div>';
+              return '<div class="upnote">' + A.linkify(n.preview) + (n.preview.length >= 400 ? '… ' +
+                '<button class="uplink" data-open="' + esc(n.key) + '" data-name="Text and links">Read all</button>' : '') +
+                status(n) + '</div>';
             }).join('') +
             b.files.map(function (f) {
               return '<div class="upitem"><span class="ty">' + esc(kindLabel(f)) + '</span>' +
-                '<span class="nm">' + esc(f.name) + '</span><span class="sz">' + size(f.size) + '</span>' +
-                '<button class="btn sm" data-key="' + esc(f.key) + '" data-name="' + esc(f.name) + '">Download</button></div>';
+                '<span class="nm"><button class="upopen" data-open="' + esc(f.key) + '" data-name="' + esc(f.name) + '">' +
+                esc(f.name) + '</button> <span class="sz">' + size(f.size) + '</span>' + status(f) + '</span>' +
+                '<span class="upact"><button class="btn sm pri" data-open="' + esc(f.key) + '" data-name="' + esc(f.name) + '">Open</button>' +
+                '<button class="btn sm" data-key="' + esc(f.key) + '" data-name="' + esc(f.name) + '">Download</button></span></div>';
             }).join('') + '</div>';
         }).join('');
       }).catch(function () {
@@ -2747,19 +3033,7 @@ var APP = (function () {
     A.el('upitems').addEventListener('click', function (e) {
       var b = e.target.closest('[data-key]');
       if (!b) return;
-      var label = b.textContent;
-      b.textContent = 'Opening…';
-      fetch(api + '/file/' + encodeURIComponent(b.getAttribute('data-key')),
-        { headers: { 'X-Upload-Code': code() } }).then(function (r) {
-        if (!r.ok) throw new Error(r.status);
-        return r.blob();
-      }).then(function (blob) {
-        var u = URL.createObjectURL(blob), a = document.createElement('a');
-        a.href = u; a.download = b.getAttribute('data-name') || 'file';
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(u); }, 30000);
-        b.textContent = label;
-      }).catch(function () { b.textContent = 'Failed — retry'; });
+      A.downloadDoc(b.getAttribute('data-key'), b.getAttribute('data-name'), b);
     });
 
     if (code()) showMain(); else showGate();

@@ -50,7 +50,7 @@ HEAD
   grep -v '^<title>GRY 100L Study</title>$' src/page.html
   echo '<script>'
   [ -f data/stats.js ] && cat data/stats.js
-  cat src/subjects.js src/papers.js src/math.js src/render.js src/app.js src/quiz.js src/shell.js
+  cat src/subjects.js src/papers.js src/math.js src/render.js src/app.js src/quiz.js src/viewer.js src/shell.js
   echo '</script>'
   echo '</body>'
   echo '</html>'

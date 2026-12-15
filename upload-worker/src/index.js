@@ -8,7 +8,12 @@
    POST /upload        multipart form: files (any number), note (text/links),
                        course (course code or "other")
    GET  /list          everything uploaded so far, newest first
-   GET  /file/<key>    one stored file, for viewing or downloading
+   GET  /file/<key>    one stored file, for downloading
+   GET  /link/<key>    a link that opens that one file for two hours
+
+   GET  /open/<token>/<name>  the file behind such a link. It needs no upload
+                       code, because the browser's PDF viewer and the Office
+                       viewer cannot send one; the signed token stands in.
 */
 
 import { sendMail } from './mail.js';
@@ -16,6 +21,7 @@ import { sendMail } from './mail.js';
 const PREFIX = 'uploads/';
 const PAGE = 'https://geography-year-one-first-semester.vercel.app/#/upload';
 const MAX_BODY = 95 * 1024 * 1024;     // Workers accept up to 100 MB per request
+const LINK_LIFE = 2 * 60 * 60;         // seconds an /open link works
 const MAX_NOTE = 20000;                // characters of pasted text per upload
 
 export default {
@@ -23,16 +29,24 @@ export default {
     const cors = corsHeaders(req.headers.get('Origin') || '', env);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
 
+    const { pathname, origin } = new URL(req.url);
+    if ((req.method === 'GET' || req.method === 'HEAD') && pathname.startsWith('/open/')) {
+      try { return await openFile(req, pathname.split('/')[2] || '', env, cors); }
+      catch (e) { return json({ error: 'Could not open that file.' }, 500, cors); }
+    }
+
     if (!env.UPLOAD_CODE || !sameCode(req.headers.get('X-Upload-Code') || '', env.UPLOAD_CODE)) {
       return json({ error: 'That upload code is not right.' }, 401, cors);
     }
 
-    const url = new URL(req.url);
     try {
-      if (req.method === 'POST' && url.pathname === '/upload') return await upload(req, env, ctx, cors);
-      if (req.method === 'GET' && url.pathname === '/list') return await list(env, cors);
-      if (req.method === 'GET' && url.pathname.startsWith('/file/')) {
-        return await getFile(decodeURIComponent(url.pathname.slice(6)), env, cors);
+      if (req.method === 'POST' && pathname === '/upload') return await upload(req, env, ctx, cors);
+      if (req.method === 'GET' && pathname === '/list') return await list(env, cors);
+      if (req.method === 'GET' && pathname.startsWith('/file/')) {
+        return await getFile(decodeURIComponent(pathname.slice(6)), env, cors);
+      }
+      if (req.method === 'GET' && pathname.startsWith('/link/')) {
+        return await makeLink(decodeURIComponent(pathname.slice(6)), origin, env, cors);
       }
       return json({ error: 'Not found.' }, 404, cors);
     } catch (e) {
@@ -122,17 +136,128 @@ async function getFile(key, env, cors) {
   if (!obj) return json({ error: 'Not found.' }, 404, cors);
   const h = new Headers(cors);
   h.set('Content-Type', (obj.httpMetadata || {}).contentType || 'application/octet-stream');
-  const name = ((obj.customMetadata || {}).name || key.split('/').pop()).replace(/["\\\r\n]/g, '');
-  h.set('Content-Disposition', `inline; filename="${name}"`);
+  const name = (obj.customMetadata || {}).name || key.split('/').pop();
+  h.set('Content-Disposition', disposition('attachment', name));
+  h.set('X-Content-Type-Options', 'nosniff');
   return new Response(obj.body, { headers: h });
+}
+
+/* Types the browser may show in place. Anything else is sent as a download,
+   so an uploaded web page or SVG can never run as one. */
+const SHOW = {
+  pdf: 'application/pdf', txt: 'text/plain; charset=utf-8', csv: 'text/plain; charset=utf-8', md: 'text/plain; charset=utf-8',
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp',
+  heic: 'image/heic', heif: 'image/heif', bmp: 'image/bmp', avif: 'image/avif',
+  mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', ogg: 'audio/ogg', opus: 'audio/ogg', wav: 'audio/wav',
+  mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm',
+};
+const OFFICE = {
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', ppt: 'application/vnd.ms-powerpoint',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', doc: 'application/msword',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xls: 'application/vnd.ms-excel',
+};
+
+async function makeLink(key, origin, env, cors) {
+  if (!key.startsWith(PREFIX) || key.includes('..')) return json({ error: 'Not found.' }, 404, cors);
+  const obj = await env.BUCKET.head(key);
+  if (!obj) return json({ error: 'Not found.' }, 404, cors);
+  const body = b64url(new TextEncoder().encode(`${Math.floor(Date.now() / 1000) + LINK_LIFE}|${key}`));
+  const sig = b64url(new Uint8Array(await crypto.subtle.sign('HMAC', await linkKey(env), new TextEncoder().encode(body))));
+  const ext = extOf((obj.customMetadata || {}).name || '') || extOf(key);
+  return json({ url: `${origin}/open/${body}.${sig}/file${ext ? '.' + ext : ''}`, ext, size: obj.size }, 200, cors);
+}
+
+async function openFile(req, token, env, cors) {
+  const [body, sig] = token.split('.');
+  let ok = false, text = '';
+  try {
+    ok = await crypto.subtle.verify('HMAC', await linkKey(env), unb64url(sig), new TextEncoder().encode(body));
+    text = new TextDecoder().decode(unb64url(body));
+  } catch (e) { ok = false; }
+  const cut = text.indexOf('|');
+  if (!ok || cut < 1) return json({ error: 'This link is not valid.' }, 403, cors);
+  if (+text.slice(0, cut) < Date.now() / 1000) {
+    return json({ error: 'This link has expired. Open the file again from the Upload page.' }, 410, cors);
+  }
+  const key = text.slice(cut + 1);
+
+  const h = new Headers(cors);
+  const describe = (o) => {
+    const name = (o.customMetadata || {}).name || key.split('/').pop();
+    const ext = extOf(name) || extOf(key);
+    h.set('Content-Type', SHOW[ext] || OFFICE[ext] || 'application/octet-stream');
+    h.set('Content-Disposition', disposition(SHOW[ext] ? 'inline' : 'attachment', name));
+    h.set('X-Content-Type-Options', 'nosniff');
+    h.set('Accept-Ranges', 'bytes');
+    // Not cached: Chrome makes parallel range requests for one cached URL wait
+    // for each other, which stalls the PDF reader.
+    h.set('Cache-Control', 'no-store');
+    h.set('ETag', o.httpEtag);
+  };
+  if (req.method === 'HEAD') {
+    const o = await env.BUCKET.head(key);
+    if (!o) return new Response(null, { status: 404, headers: cors });
+    describe(o); h.set('Content-Length', String(o.size));
+    return new Response(null, { headers: h });
+  }
+
+  // Phones ask for audio and video in pieces, so answer byte ranges.
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('Range') || '');
+  if (m && (m[1] || m[2])) {
+    const head = await env.BUCKET.head(key);
+    if (!head) return json({ error: 'Not found.' }, 404, cors);
+    const start = m[1] ? +m[1] : Math.max(0, head.size - +m[2]);
+    const end = m[1] && m[2] ? Math.min(+m[2], head.size - 1) : head.size - 1;
+    if (start > end) {
+      return new Response(null, { status: 416, headers: { ...cors, 'Content-Range': `bytes */${head.size}` } });
+    }
+    const part = await env.BUCKET.get(key, { range: { offset: start, length: end - start + 1 } });
+    if (!part) return json({ error: 'Not found.' }, 404, cors);
+    describe(head);
+    h.set('Content-Range', `bytes ${start}-${end}/${head.size}`);
+    h.set('Content-Length', String(end - start + 1));
+    return new Response(part.body, { status: 206, headers: h });
+  }
+  const obj = await env.BUCKET.get(key);
+  if (!obj) return json({ error: 'Not found.' }, 404, cors);
+  describe(obj); h.set('Content-Length', String(obj.size));
+  return new Response(obj.body, { headers: h });
+}
+
+function linkKey(env) {
+  if (!env.LINK_SECRET) throw new Error('LINK_SECRET is not set');
+  return crypto.subtle.importKey('raw', new TextEncoder().encode(env.LINK_SECRET),
+    { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+}
+
+function b64url(bytes) {
+  let s = '';
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function unb64url(s) {
+  return Uint8Array.from(atob(String(s).replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+}
+
+function extOf(name) {
+  const m = /\.([a-z0-9]{1,5})$/i.exec(String(name).trim());
+  return m ? m[1].toLowerCase() : '';
+}
+
+/* Names can hold any script; header values cannot, so send both forms. */
+function disposition(kind, name) {
+  const plain = name.replace(/[^\x20-\x7e]+/g, '_').replace(/["\\]/g, '');
+  const full = encodeURIComponent(name).replace(/['()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+  return `${kind}; filename="${plain}"; filename*=UTF-8''${full}`;
 }
 
 function corsHeaders(origin, env) {
   const allowed = String(env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
   const h = {
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, X-Upload-Code',
-    'Access-Control-Expose-Headers': 'Content-Disposition',
+    'Access-Control-Allow-Methods': 'GET, HEAD, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Upload-Code, Range',
+    'Access-Control-Expose-Headers': 'Content-Disposition, Content-Length, Content-Range, Accept-Ranges',
     'Access-Control-Max-Age': '86400',
     'Vary': 'Origin',
   };

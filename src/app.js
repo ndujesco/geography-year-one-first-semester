@@ -189,8 +189,16 @@ var APP = (function () {
           return '<li><a href="#/s/' + s.code + '/' + t.n + '"><span class="n">' + t.n + '</span>' +
             '<span class="b"><span class="t">' + esc(t.t) + '</span><span class="l">' + esc(t.s) + '</span></span>' +
             '<span class="dot' + (r.read ? ' on' : '') + '"' + (r.read ? ' title="Read"' : '') + '></span></a></li>';
-        }).join('') + '</ol></div>';
+        }).join('') + '</ol>' + docLinks(s.code) + '</div>';
     }).join('');
+  }
+  /* Buttons that open the uploaded originals behind a topic or course. */
+  function docLinks(code, n) {
+    var ds = APP.docsFor ? APP.docsFor(code, n) : [];
+    if (!ds.length) return '';
+    return '<div class="doclinks"><span>Original ' + (ds.length === 1 ? 'file' : 'files') + '</span>' + ds.map(function (d) {
+      return '<button class="btn sm" data-open="' + esc(d.key) + '" data-name="' + esc(d.name) + '">Open ' + esc(d.name) + '</button>';
+    }).join('') + '</div>';
   }
   var UPCTA = '<a class="upcta" href="#/upload"><span><b>Got new slides or notes?</b> Upload them here: ' +
     'pptx, PDF, Word, photos, or just text and links. They are added to this section in the next ' +
@@ -369,7 +377,7 @@ var APP = (function () {
         '</a> &middot; Topic ' + n + ' of ' + s.n +
         (c.sem ? ' <span class="sembadge">This semester · ' + esc(c.sem) + '</span>' : '') + '</div><h1>' + esc(c.t) + '</h1>' +
         (c.brief ? '<p class="brief">' + R.inl(c.brief) + '</p>' : '') +
-        (c.source ? '<p class="srcnote">' + R.inl(c.source) + '</p>' : '') + '</header>' +
+        (c.source ? '<p class="srcnote">' + R.inl(c.source) + '</p>' : '') + docLinks(code, n) + '</header>' +
         (c.outcomes && c.outcomes.length
           ? '<div class="lo"><h4>By the end of this topic you can</h4><ul>' +
             c.outcomes.map(function (o) { return '<li>' + R.inl(o) + '</li>'; }).join('') +

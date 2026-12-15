@@ -444,6 +444,19 @@ def build(code):
     return {'topics': len(chapters), 'mcq': nq, 'theory': nt, 'past': npq, 'sem': sem}
 
 
+def added_uploads():
+    """Uploads already written into the notes; tools/uploads.py keeps the list."""
+    f = ROOT / 'content' / 'uploads.json'
+    ups = json.loads(f.read_text()) if f.exists() else []
+    size = {app: n for app, n in COURSES.values()}
+    for u in ups:
+        for t in u['topics']:
+            code, _, n = t.partition('/')
+            if code not in size or not n.isdigit() or not 1 <= int(n) <= size[code]:
+                raise SystemExit(f'content/uploads.json: no topic {t}')
+    return ups
+
+
 if __name__ == '__main__':
     DATA.mkdir(exist_ok=True)
     which = sys.argv[1:] or list(COURSES)
@@ -460,5 +473,6 @@ if __name__ == '__main__':
             sem += r['sem']
     if not sys.argv[1:]:
         (DATA / 'stats.js').write_text('var STATS = ' + json.dumps(totals) + ';\n'
-                                       'var SEMESTER = ' + json.dumps(sem, ensure_ascii=False) + ';\n')
+                                       'var SEMESTER = ' + json.dumps(sem, ensure_ascii=False) + ';\n'
+                                       'var UPLOADS_ADDED = ' + json.dumps(added_uploads(), ensure_ascii=False) + ';\n')
     print('total', totals)

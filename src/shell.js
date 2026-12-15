@@ -81,13 +81,8 @@
      there. The upload code is asked for once and kept in this browser. */
   V.upload = function () {
     var api = (typeof UPLOAD_API !== 'undefined' && UPLOAD_API) ? UPLOAD_API.replace(/\/$/, '') : '';
-    var CK = A.PK + 'upcode', MAX = 95 * 1024 * 1024, picked = [];
-    var esc = A.esc;
-    function code() { try { return localStorage.getItem(CK) || ''; } catch (e) { return ''; } }
-    function setCode(v) { try { if (v) localStorage.setItem(CK, v); else localStorage.removeItem(CK); } catch (e) {} }
-    function size(n) {
-      return n < 1024 ? n + ' B' : n < 1048576 ? Math.round(n / 1024) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
-    }
+    var MAX = 95 * 1024 * 1024, picked = [];
+    var esc = A.esc, size = A.fileSize, code = A.upCode, setCode = A.setUpCode;
     function courseName(c) {
       var s = A.subOf(c);
       return s ? s.label : c === 'other' ? 'Other / not sure' : 'No course chosen';
@@ -144,6 +139,12 @@
       A.el('upcode-i').focus();
     }
     function showMain() { gate.hidden = true; main.hidden = false; loadList(); }
+    /* Set when someone tapped a file elsewhere on the site before entering the code. */
+    function openNext() {
+      var nx = A.get(A.PK + 'upnext', null);
+      A.set(A.PK + 'upnext', null);
+      if (nx && nx.key) A.openDoc(nx.key, nx.name || 'File');
+    }
     A.el('upcode-go').addEventListener('click', function () {
       var v = A.el('upcode-i').value.trim();
       if (!v) return;
@@ -216,6 +217,18 @@
       x.send(fd);
     });
 
+    function status(it) {
+      var a = A.addedInfo(it.key);
+      if (!a) return '<span class="upst wait">Not on the site yet</span>';
+      var by = {};
+      a.topics.forEach(function (t) { var q = t.split('/'); (by[q[0]] = by[q[0]] || []).push(+q[1]); });
+      return '<span class="upst done">On the site' + (a.note ? ' · ' + esc(a.note) : '') + Object.keys(by).map(function (c) {
+        return ' · ' + esc(courseName(c)) + (by[c].length > 1 ? ' topics ' : ' topic ') + by[c].map(function (n) {
+          return '<a href="#/s/' + c + '/' + n + '">' + n + '</a>';
+        }).join(', ');
+      }).join('') + '</span>';
+    }
+
     function loadList() {
       var box = A.el('upitems');
       fetch(api + '/list', { headers: { 'X-Upload-Code': code() } }).then(function (r) {
@@ -223,6 +236,7 @@
         return r.json();
       }).then(function (d) {
         if (!d) return;
+        openNext();
         var items = d.items || [];
         if (!items.length) { box.innerHTML = '<p class="upmsg">Nothing uploaded yet.</p>'; return; }
         var batches = [], byId = {};
@@ -231,19 +245,25 @@
           if (!byId[id]) { byId[id] = { at: it.uploadedAt, course: it.course, files: [], notes: [] }; batches.push(byId[id]); }
           (it.kind === 'text' ? byId[id].notes : byId[id].files).push(it);
         });
-        box.innerHTML = batches.map(function (b) {
+        var waiting = items.filter(function (it) { return !A.addedInfo(it.key); }).length;
+        box.innerHTML = '<p class="upsum">' + (waiting
+          ? '<b>' + waiting + '</b> waiting to be added to the notes' + (items.length > waiting ? ', <b>' + (items.length - waiting) + '</b> already on the site' : '')
+          : 'Everything here is already on the site') + '.</p>' + batches.map(function (b) {
           var when = new Date(b.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric',
             hour: '2-digit', minute: '2-digit' });
           return '<div class="upbatch"><div class="bh"><b>' + esc(courseName(b.course)) + '</b><span>' +
             esc(when) + '</span></div>' +
             b.notes.map(function (n) {
-              return '<div class="upnote">' + esc(n.preview) + (n.size > 400 ? '… ' +
-                '<button class="uplink" data-key="' + esc(n.key) + '" data-name="note.txt">full text</button>' : '') + '</div>';
+              return '<div class="upnote">' + A.linkify(n.preview) + (n.preview.length >= 400 ? '… ' +
+                '<button class="uplink" data-open="' + esc(n.key) + '" data-name="Text and links">Read all</button>' : '') +
+                status(n) + '</div>';
             }).join('') +
             b.files.map(function (f) {
               return '<div class="upitem"><span class="ty">' + esc(kindLabel(f)) + '</span>' +
-                '<span class="nm">' + esc(f.name) + '</span><span class="sz">' + size(f.size) + '</span>' +
-                '<button class="btn sm" data-key="' + esc(f.key) + '" data-name="' + esc(f.name) + '">Download</button></div>';
+                '<span class="nm"><button class="upopen" data-open="' + esc(f.key) + '" data-name="' + esc(f.name) + '">' +
+                esc(f.name) + '</button> <span class="sz">' + size(f.size) + '</span>' + status(f) + '</span>' +
+                '<span class="upact"><button class="btn sm pri" data-open="' + esc(f.key) + '" data-name="' + esc(f.name) + '">Open</button>' +
+                '<button class="btn sm" data-key="' + esc(f.key) + '" data-name="' + esc(f.name) + '">Download</button></span></div>';
             }).join('') + '</div>';
         }).join('');
       }).catch(function () {
@@ -253,19 +273,7 @@
     A.el('upitems').addEventListener('click', function (e) {
       var b = e.target.closest('[data-key]');
       if (!b) return;
-      var label = b.textContent;
-      b.textContent = 'Opening…';
-      fetch(api + '/file/' + encodeURIComponent(b.getAttribute('data-key')),
-        { headers: { 'X-Upload-Code': code() } }).then(function (r) {
-        if (!r.ok) throw new Error(r.status);
-        return r.blob();
-      }).then(function (blob) {
-        var u = URL.createObjectURL(blob), a = document.createElement('a');
-        a.href = u; a.download = b.getAttribute('data-name') || 'file';
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(u); }, 30000);
-        b.textContent = label;
-      }).catch(function () { b.textContent = 'Failed — retry'; });
+      A.downloadDoc(b.getAttribute('data-key'), b.getAttribute('data-name'), b);
     });
 
     if (code()) showMain(); else showGate();
