@@ -316,6 +316,8 @@ def parse_topic(n, title, lines, code):
             ch['brief'] = s[6:].strip(); mode = 'brief'
         elif s.startswith('source:'):
             ch['source'] = s[7:].strip(); mode = 'source'
+        elif s.startswith('semester:'):
+            ch['sem'] = s[9:].strip(); mode = None
         elif s.startswith('outcomes:'):
             ch['outcomes'] = []; mode = 'out'
         elif s.startswith('- ') and mode == 'out':
@@ -438,13 +440,15 @@ def build(code):
     print(f'data/{code}.js  {len(js)//1024:>4} KB  {len(chapters):>2}/{want} topics, '
           f'{ns:>3} sections, {nq:>3} MCQ, {nt:>3} theory ({npq} past exam)'
           + (f'   MISSING {missing}' if missing else ''))
-    return {'topics': len(chapters), 'mcq': nq, 'theory': nt, 'past': npq}
+    sem = [{'c': app_code, 'n': c['n'], 't': c['t'], 's': c['sem']} for c in chapters if c.get('sem')]
+    return {'topics': len(chapters), 'mcq': nq, 'theory': nt, 'past': npq, 'sem': sem}
 
 
 if __name__ == '__main__':
     DATA.mkdir(exist_ok=True)
     which = sys.argv[1:] or list(COURSES)
     totals = {'topics': 0, 'mcq': 0, 'theory': 0, 'past': 0}
+    sem = []   # topics written from this semester's materials (their `semester:` line)
     for c in which:
         try:
             r = build(c)
@@ -453,5 +457,8 @@ if __name__ == '__main__':
         if r:
             for k in totals:
                 totals[k] += r[k]
-    (DATA / 'stats.js').write_text('var STATS = ' + json.dumps(totals) + ';\n') if not sys.argv[1:] else None
+            sem += r['sem']
+    if not sys.argv[1:]:
+        (DATA / 'stats.js').write_text('var STATS = ' + json.dumps(totals) + ';\n'
+                                       'var SEMESTER = ' + json.dumps(sem, ensure_ascii=False) + ';\n')
     print('total', totals)

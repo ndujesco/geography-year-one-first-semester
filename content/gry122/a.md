@@ -1,6 +1,7 @@
 intro: GRY 122 is taught from **this semester's lecture slides** (Lectures 1–7, *Introduction to Environmental Science*). The topics below follow the slides lecture by lecture, keeping the lecturer's definitions, figures and lists, because those are what the exam will be marked against. Where a slide figure differs from standard textbooks, the slide version is taught and a "Check this" box gives the standard fact. Material that is not in the slides is labelled as coming from the drive or from standard sources.
 
 # 1. Knowing About Home: Human Impact and the Oceans
+semester: Lecture 1 (film screenings)
 brief: Lecture 1 — the film *Home* and what it shows about humanity's impact on the earth, ocean acidification and tipping points, and a case study of how people change river ecosystems (pollution, flow modification, exotic species and harvesting).
 source: Lecture 1 of the GRY 122 slides lists only the two screenings: the film *Home* and the oceans segment of *Tipping Points*. The film summary, ocean acidification and tipping points are written up from standard sources. The river section is from the drive handout "Human beings have an impact on river ecosystems".
 outcomes:
@@ -176,6 +177,7 @@ A: Human impact on rivers falls under four headings:
 **Conclusion:** because organisms and their environment are interlinked, an impact on one species or one non-living element can have long-term consequences for the whole river ecosystem.
 
 # 2. The Environment, Resources and Environmental Science
+semester: Lecture 2 slides
 brief: Lecture 2 — the four definitions of environment, what a resource is (the anthropocentric and biocentric views), what environmental science is and why it is interdisciplinary, pure versus applied environmental science, and the coupled total environment (Jensen, 2007).
 source: From GRY 122 Lecture 2 slides, and the slide "The coupling of the total environment (Jensen, 2007)".
 outcomes:
@@ -369,6 +371,7 @@ So a forest is a resource to the first view because it gives timber, and to the 
 - **Applied** environmental science develops solutions through improved techniques and technologies: waste disposal, protection of wildlife species, conservation.
 
 # 3. Approaches to the Study of Environmental Science
+semester: Lecture 3 slides
 brief: Lecture 3 — the five approaches to investigating the environment: disciplinary, multi-disciplinary, cross-disciplinary, interdisciplinary and transdisciplinary, with how each works, its strengths and its weaknesses.
 source: From GRY 122 Lecture 3 slides, "Disciplinary Approaches to the Study of Environmental Science".
 outcomes:
@@ -546,6 +549,7 @@ A: Five approaches, from the narrowest to the most integrated:
 5. **Transdisciplinary.** Similar to interdisciplinary, but used for issues not owned by any one discipline. Examples: sustainable development (drawing on environmental, economic and social fields) and climate change (born in atmospheric science, now transdisciplinary). *Merit:* suits complex real-world problems. *Limitation:* it shares the demands of interdisciplinary work.
 
 # 4. The Four Spheres and the Atmosphere
+semester: Lecture 4 slides
 brief: Lecture 4 — the four components (spheres) of the earth system; the atmosphere, its extent and atmospheric pressure; and its vertical profile by composition: the homosphere, with its gas percentages, and the layered heterosphere.
 source: From GRY 122 Lecture 4 slides, "Components of the Environment", including the pressure–altitude graph. See also [GRY 111, Topic 5](#/s/GRY111/5) for the same subject from the older Physical Geography notes.
 outcomes:
@@ -767,6 +771,7 @@ A: **(a)** The atmosphere, hydrosphere, lithosphere and biosphere. The biosphere
 - The **heterosphere** lies above 50 miles. Its composition is non-uniform and layered: molecular nitrogen (55–125 miles), atomic oxygen (125–700 miles), helium (700–2,200 miles) and hydrogen (2,200–6,000 miles).
 
 # 5. The Temperature Layers of the Atmosphere
+semester: Lecture 5 slides
 brief: Lecture 5 — the atmosphere divided by temperature into the troposphere, stratosphere, mesosphere and thermosphere, the "-pause" boundaries between them, and the exosphere beyond, with the lecture's heights and what happens in each layer.
 source: From GRY 122 Lecture 5 slides, "Components of the Environment (cont'd)", and the temperature-profile diagrams on the slide. Compare [GRY 111, Topic 5](#/s/GRY111/5), which uses kilometre figures from the older notes.
 outcomes:
@@ -948,6 +953,7 @@ A: Based on temperature, the atmosphere is divided into four layers, separated b
 A labelled sketch of temperature against height (falling, near-constant, rising then falling, rising) earns marks.
 
 # 6. The Lithosphere, Hydrosphere and Biosphere
+semester: Lecture 6 slides
 brief: Lecture 6 — the lithosphere and its eight dominant elements, the hydrosphere and how the earth's water is divided, the biosphere and the "life layer", how the four spheres interact, and why global change now involves human as well as natural processes.
 source: From GRY 122 Lecture 6 slides, "Components of the Environment (cont'd)", including the water-distribution and sphere-interaction diagrams.
 outcomes:
@@ -1168,6 +1174,7 @@ A: The earth system has four spheres. The **atmosphere** is gases; the **hydrosp
 **Conclusion:** because the spheres are linked, change in one affects the others. Human activity now reaches nearly every place on earth, so global change combines natural and human processes.
 
 # 7. Environment and Sustainable Development
+semester: Lecture 7 slides
 brief: Lecture 7 — the Brundtland (WCED, 1987) idea of sustainable development, the three planks it rests on, its seven principles (inter-generational equity, intra-generational equity, trans-frontier responsibility, public trust, precaution, subsidiarity and polluter pays), and the strong sustainability rule with the three reasons for taking it seriously.
 source: From GRY 122 Lecture 7 slides, "Environment and Sustainable Development". The report's title and the standard wording of the definition are from standard sources.
 outcomes:

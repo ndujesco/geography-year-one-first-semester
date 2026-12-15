@@ -106,7 +106,7 @@ var APP = (function () {
   /* Browser-tab title per route. Link previews and crawlers only ever read
      the static <title> in index.html; this keeps tabs and history readable. */
   var HOME_TITLE = document.title;
-  var PAGE_TITLES = { past: 'Past questions', formulas: 'Formulas', progress: 'Progress', about: 'About', upload: 'Upload materials' };
+  var PAGE_TITLES = { past: 'Past questions', formulas: 'Formulas', progress: 'Progress', about: 'About', upload: 'Upload materials', semester: 'This semester' };
   function setTitle(p) {
     var s = p[0] === 's' ? subOf(p[1]) : null;
     if (s && p[2]) {
@@ -140,13 +140,14 @@ var APP = (function () {
     if (p[0] === 'progress') return VIEWS.progress();
     if (p[0] === 'about') return VIEWS.about();
     if (p[0] === 'upload') return VIEWS.upload();
+    if (p[0] === 'semester') return VIEWS.semester();
     return VIEWS.home();
   }
 
   function tabs() {
     var p = route.parts;
     var cur = p[0] || '';
-    var items = [['', 'Courses'], ['past', 'Past questions'], ['formulas', 'Formulas'],
+    var items = [['', 'Courses'], ['semester', 'This semester'], ['past', 'Past questions'], ['formulas', 'Formulas'],
                  ['progress', 'Progress']];
     var out = items.map(function (t) {
       var on = cur === t[0] || (t[0] === '' && cur === 's');
@@ -170,10 +171,43 @@ var APP = (function () {
   /* =================================================================== */
   /*  home                                                               */
   /* =================================================================== */
+  /* Topics written from this semester's lecture materials. The list is built
+     from the `semester:` line in content/, so a new one shows up by itself. */
+  function semTopics(code) {
+    return (typeof SEMESTER !== 'undefined' ? SEMESTER : []).filter(function (t) { return t.c === code; });
+  }
+  function semBlock() {
+    var p = prog();
+    return COURSES.map(function (s) {
+      var ts = semTopics(s.code);
+      if (!ts.length) return '';
+      return '<div class="semcourse" data-sub="' + s.code + '"><a class="semh" href="#/s/' + s.code + '">' +
+        '<span class="code">' + esc(s.label) + '</span><h3>' + esc(s.name) + '</h3>' +
+        '<span class="cnt">' + ts.length + (ts.length === 1 ? ' topic' : ' topics') + '</span></a><ol>' +
+        ts.map(function (t) {
+          var r = p[s.code + '/' + t.n] || {};
+          return '<li><a href="#/s/' + s.code + '/' + t.n + '"><span class="n">' + t.n + '</span>' +
+            '<span class="b"><span class="t">' + esc(t.t) + '</span><span class="l">' + esc(t.s) + '</span></span>' +
+            '<span class="dot' + (r.read ? ' on' : '') + '"' + (r.read ? ' title="Read"' : '') + '></span></a></li>';
+        }).join('') + '</ol></div>';
+    }).join('');
+  }
+  var UPCTA = '<a class="upcta" href="#/upload"><span><b>Got new slides or notes?</b> Upload them here: ' +
+    'pptx, PDF, Word, photos, or just text and links. They are added to this section in the next ' +
+    'update.</span><span class="btn pri sm">Upload materials</span></a>';
+
+  VIEWS.semester = function () {
+    h('<div class="wrap"><section class="shead" style="border:none"><div class="code">This semester</div>' +
+      '<h1>What you are being taught now</h1><p>These topics follow the slides and materials from this ' +
+      'semester’s lectures. Study them first. Everything else on the site comes from earlier materials ' +
+      'in the NAGS drive.</p></section>' + semBlock() + UPCTA + '<div style="height:60px"></div></div>');
+  };
+
   function card(s) {
-    var st = subStats(s.code);
+    var st = subStats(s.code), sem = semTopics(s.code).length;
     return '<a class="subcard" href="#/s/' + s.code + '" data-sub="' + s.code + '">' +
       '<div class="r1"><span class="code">' + esc(s.label) + '</span>' +
+      (sem ? '<span class="sembadge">This semester' + (sem < s.n ? ' · ' + sem + ' of ' + s.n : '') + '</span>' : '') +
       '<span class="cnt">' + s.n + ' topics</span></div>' +
       '<h2>' + esc(s.name) + '</h2>' +
       '<div class="sub">' + esc(s.blurb) + '</div>' +
@@ -195,7 +229,7 @@ var APP = (function () {
     h('<div class="wrap">' +
       '<section class="hero"><div class="eyebrow">Geography · 100 Level · First semester</div>' +
       '<h1>Every course, topic by topic.</h1>' +
-      '<p class="lede">The past materials from the NAGS drive, sorted into courses and topics and ' +
+      '<p class="lede">This semester’s slides and the past materials from the NAGS drive, sorted into courses and topics and ' +
       'written up as notes you can actually read — each topic ending in a quiz that explains ' +
       'every answer, plus the real past exam questions with model answers.</p>' +
       '<div class="tally">' +
@@ -205,9 +239,9 @@ var APP = (function () {
            '<div><b>' + S.theory + '</b>theory questions</div>' +
            '<div><b>' + S.past + '</b>from past exams</div>' : '') +
       '</div></section>' +
-      '<a class="upcta" href="#/upload"><span><b>Got new slides or notes?</b> Upload them here: ' +
-      'pptx, PDF, Word, photos, or just text and links. This semester\u2019s materials go into ' +
-      'the next update.</span><span class="btn pri sm">Upload materials</span></a>' + groups +
+      '<section class="semsec"><div class="eyebrow">This semester</div><h2>What you are being taught now</h2>' +
+      '<p>From the slides and materials for this semester’s lectures. Study these first.</p>' +
+      semBlock() + UPCTA + '</section>' + groups +
       '<div class="panels">' +
       '<div class="panel"><h3>Read it topic-first</h3><p>Each course opens as its list of topics, ' +
       'in the order of the course outline. Inside a topic, the sections are numbered so you can ' +
@@ -226,7 +260,8 @@ var APP = (function () {
   VIEWS.about = function () {
     h('<div class="wrap"><div class="col" style="padding:44px 0 70px">' +
       '<h1 style="font-size:34px;letter-spacing:-.03em">About this site</h1>' +
-      '<p style="margin-top:16px;color:var(--ink2)">Built from the first-semester 100 Level ' +
+      '<p style="margin-top:16px;color:var(--ink2)">Topics marked “This semester” follow the slides from ' +
+      'this semester’s lectures. The rest of the site is built from the first-semester 100 Level ' +
       'materials in the NAGS (Geography) Google Drive folders: lecture slides and notes, course ' +
       'outlines, assignments, study-session texts and scanned past examination papers.</p>' +
       '<p style="color:var(--ink2)">Where the drive had no notes for a topic on the course ' +
@@ -254,7 +289,8 @@ var APP = (function () {
         return '<a class="chrow" href="#/s/' + code + '/' + c.n + '">' +
           '<span class="n">' + c.n + '</span>' +
           '<span class="body"><span class="t">' + esc(c.t) + '</span>' +
-          '<span class="d">' + esc(c.brief || '') + '</span></span>' +
+          '<span class="d">' + R.inl(c.brief || '') + '</span>' +
+          (c.sem ? '<span class="sembadge">This semester · ' + esc(c.sem) + '</span>' : '') + '</span>' +
           '<span class="meta">' + mark +
           '<span class="dot' + (r.read ? ' on' : '') + '"></span></span></a>';
       }).join('');
@@ -330,7 +366,8 @@ var APP = (function () {
 
       h('<div class="wrap"><div class="rlayout"><div>' +
         '<header class="chead"><div class="kicker"><a href="#/s/' + code + '">' + esc(s.label) +
-        '</a> &middot; Topic ' + n + ' of ' + s.n + '</div><h1>' + esc(c.t) + '</h1>' +
+        '</a> &middot; Topic ' + n + ' of ' + s.n +
+        (c.sem ? ' <span class="sembadge">This semester · ' + esc(c.sem) + '</span>' : '') + '</div><h1>' + esc(c.t) + '</h1>' +
         (c.brief ? '<p class="brief">' + R.inl(c.brief) + '</p>' : '') +
         (c.source ? '<p class="srcnote">' + R.inl(c.source) + '</p>' : '') + '</header>' +
         (c.outcomes && c.outcomes.length

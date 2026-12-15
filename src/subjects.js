@@ -17,7 +17,7 @@ var COURSES = [
     blurb: 'The cultural landscape, determinism versus possibilism, spatial organisation, the ecumene, population density, settlements and urbanisation.' },
   { code: 'GRY122', label: 'GRY 122', file: 'gry122', n: 7, group: 'core',
     name: 'Introduction to Environmental Science',
-    blurb: 'From this semester’s slides: the environment and resources, approaches to environmental science, the four spheres, the layers of the atmosphere, and sustainable development.' },
+    blurb: 'The environment and resources, approaches to environmental science, the four spheres, the layers of the atmosphere, and sustainable development.' },
   { code: 'GRY139', label: 'GRY 139', file: 'gry139', n: 8, group: 'core',
     name: 'Geography of Lagos State',
     blurb: 'Lagos from Eko to megacity: history, administration, physical setting, people, industry, transport, markets and housing.' },
@@ -40,7 +40,7 @@ var COURSES = [
 
 var GROUPS = [
   { id: 'core', title: 'Geography courses',
-    blurb: 'The department’s own first-semester courses.' },
+    blurb: 'The department’s own first-semester courses. A “This semester” label means the notes follow this semester’s slides; the rest come from earlier materials in the NAGS drive.' },
   { id: 'gst', title: 'General studies',
     blurb: 'The GST courses every 100L student sits.' },
   { id: 'elective', title: 'Electives',

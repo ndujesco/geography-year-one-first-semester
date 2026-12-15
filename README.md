@@ -70,12 +70,17 @@ The repo root is the site: `index.html` plus `data/`. On Vercel, use the "Other"
 
 Progress is stored in each visitor's browser (`localStorage`); there is no backend.
 
+## This semester's materials
+
+Give a topic a `semester:` line under its title in `content/`, for example `semester: Lecture 2 slides`. It then appears in the "This semester" section on the home page and at `#/semester`, and gets a "This semester" label. Topics without the line count as earlier drive material.
+
 ## Uploads
 
 The home page links to an Upload page (`#/upload`). There, Kene and classmates send new materials: pptx, PDF, Word, photos, or pasted text and links. The page also lists everything uploaded so far.
 
 - Uploads go to a small Cloudflare Worker in `upload-worker/`. It stores them in a private R2 bucket, `gry100-uploads`; nothing is ever public.
 - Every request needs the upload code. It is a Worker secret (`UPLOAD_CODE`), and a local copy sits in `upload-worker/.upload-code`, which is gitignored.
+- Each upload sends the site owner an email through Gmail (`src/mail.js`). It needs two Worker secrets, `MAIL_USER` (the Gmail address) and `MAIL_PASS` (a Gmail app password); `MAIL_TO` is optional. If the email fails, the upload is still saved.
 - The site only knows the Worker's address (`UPLOAD_API` in `src/subjects.js`). There are no keys in the site and no Vercel environment variables.
 
 ```sh

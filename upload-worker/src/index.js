@@ -11,12 +11,15 @@
    GET  /file/<key>    one stored file, for viewing or downloading
 */
 
+import { sendMail } from './mail.js';
+
 const PREFIX = 'uploads/';
+const PAGE = 'https://geography-year-one-first-semester.vercel.app/#/upload';
 const MAX_BODY = 95 * 1024 * 1024;     // Workers accept up to 100 MB per request
 const MAX_NOTE = 20000;                // characters of pasted text per upload
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const cors = corsHeaders(req.headers.get('Origin') || '', env);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
 
@@ -26,7 +29,7 @@ export default {
 
     const url = new URL(req.url);
     try {
-      if (req.method === 'POST' && url.pathname === '/upload') return await upload(req, env, cors);
+      if (req.method === 'POST' && url.pathname === '/upload') return await upload(req, env, ctx, cors);
       if (req.method === 'GET' && url.pathname === '/list') return await list(env, cors);
       if (req.method === 'GET' && url.pathname.startsWith('/file/')) {
         return await getFile(decodeURIComponent(url.pathname.slice(6)), env, cors);
@@ -38,7 +41,7 @@ export default {
   },
 };
 
-async function upload(req, env, cors) {
+async function upload(req, env, ctx, cors) {
   const len = +(req.headers.get('Content-Length') || 0);
   if (len > MAX_BODY) return json({ error: 'That is too large: keep each upload under 95 MB.' }, 413, cors);
 
@@ -71,7 +74,26 @@ async function upload(req, env, cors) {
     });
     saved.push(key);
   }
+  // The email goes out after the reply, so a mail problem never fails an upload.
+  ctx.waitUntil(notify(env, course, files, note, now)
+    .catch((e) => console.error('Upload saved, but the email failed:', e.message)));
   return json({ ok: true, batch, saved: saved.length }, 200, cors);
+}
+
+function notify(env, course, files, note, when) {
+  const label = course === 'unsorted' ? 'no course chosen' : course === 'other' ? 'another course'
+    : course.replace(/^([A-Z]{3})(\d{3})$/, '$1 $2');
+  const what = files.length ? `${files.length} file${files.length > 1 ? 's' : ''}${note ? ' and a note' : ''}` : 'a note';
+  const lines = [`New upload on the GRY 100L site: ${what}.`, '', `Course: ${label}`,
+    `Time: ${when.toLocaleString('en-GB', { timeZone: 'Africa/Lagos', dateStyle: 'medium', timeStyle: 'short' })}`];
+  if (files.length) lines.push('', 'Files:', ...files.map((f) => `- ${clean(f.name || 'file', 200)} (${sizeText(f.size)})`));
+  if (note) lines.push('', 'Text or links:', note.slice(0, 3000) + (note.length > 3000 ? '...' : ''));
+  lines.push('', `See everything: ${PAGE}`);
+  return sendMail(env, `New upload: ${label}, ${what}`, lines.join('\n'));
+}
+
+function sizeText(n) {
+  return n < 1024 ? `${n} B` : n < 1048576 ? `${Math.round(n / 1024)} KB` : `${(n / 1048576).toFixed(1)} MB`;
 }
 
 async function list(env, cors) {

@@ -755,6 +755,30 @@ footer a{color:var(--accent);border-bottom:1px solid var(--accent-edge);}
 .subs .subcard:only-child{grid-column:1/-1;}
 .srcnote{margin-top:12px;font-family:var(--mono);font-size:11.5px;line-height:1.55;
   color:var(--ink3);max-width:70ch;}
+.semsec{border:1px solid var(--accent-edge);background:var(--accent-bg);border-radius:6px;padding:26px 24px 16px;margin:10px 0 0;}
+.semsec .eyebrow{color:var(--accent);font-weight:600;}
+.semsec > h2{font-size:clamp(24px,3.4vw,32px);letter-spacing:-.025em;margin-top:8px;}
+.semsec > p{color:var(--ink2);font-size:16px;margin-top:6px;max-width:62ch;}
+.semcourse{border:1px solid var(--rule);background:var(--paper);border-radius:4px;margin:18px 0;overflow:hidden;}
+.semh{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;padding:15px 18px;border-bottom:1px solid var(--rule);color:var(--ink);}
+.semh:hover{background:var(--raise);}
+.semh .code{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.13em;color:var(--accent);}
+.semh h3{font-size:20px;letter-spacing:-.02em;}
+.semh .cnt{margin-left:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);}
+.semcourse ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule2);}
+.semcourse li{margin:0;background:var(--paper);}
+.semcourse li:last-child:nth-child(odd){grid-column:1/-1;}
+.semcourse li a{display:flex;gap:12px;align-items:baseline;padding:12px 18px;height:100%;color:var(--ink);}
+.semcourse li a:hover{background:var(--raise);}
+.semcourse .n{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--accent);flex:none;width:1.4em;}
+.semcourse .b{flex:1;min-width:0;}
+.semcourse .t{display:block;font-family:var(--sans);font-size:15px;font-weight:600;line-height:1.35;}
+.semcourse .l{display:block;font-family:var(--mono);font-size:11px;color:var(--ink3);margin-top:3px;}
+.semcourse .dot{align-self:center;}
+.sembadge{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);
+  background:var(--accent-bg);border:1px solid var(--accent-edge);border-radius:3px;padding:3px 7px;white-space:nowrap;}
+@media (max-width:760px){.semsec{padding:20px 14px 10px;}.semcourse ol{grid-template-columns:1fr;}}
+.chrow .sembadge{display:inline-block;margin-top:8px;}
 .mnsep{height:1px;background:var(--rule);margin:6px 0;}
 .mobilenav .mnn{display:block;font-size:12.5px;font-weight:400;color:var(--ink3);margin-top:2px;}
 .sec .pqlist{border:1px solid var(--rule);border-radius:3px;margin-top:6px;}
